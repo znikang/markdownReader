@@ -1,13 +1,13 @@
 //
 //  AppSceneView.m
-//  LiveContainer
+//  MarkdownReader
 //
 //  Created by s s on 2025/5/17.
 //
 #import "AppSceneViewController.h"
 #import "DecoratedAppSceneViewController.h"
 #import "MarkdownReaderUI-Swift.h"
-#import "../LiveContainerSwiftUI/Utilities/LCUtils.h"
+#import "../MarkdownReaderSwiftUI/Utilities/LCUtils.h"
 #import "PiPManager.h"
 #import "Localization.h"
 #import "LCSharedUtils.h"

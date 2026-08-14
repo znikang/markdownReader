@@ -1,6 +1,6 @@
 //
 //  LCStatusBarManager.m
-//  LiveContainer
+//  MarkdownReader
 //
 //  Created by Duy Tran on 20/2/26.
 //
@@ -21,7 +21,7 @@
 }
 @end
 
-@implementation UIApplication(LiveContainer)
+@implementation UIApplication(MarkdownReader)
 + (Class)_statusBarManagerClass {
     if (@available(iOS 16.0, *)) {
         return LCStatusBarManager.class;

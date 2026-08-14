@@ -7608,7 +7608,7 @@
         }
       }
     },
-    "lc.appSettings.hideLiveContainer" : {
+    "lc.appSettings.hideMarkdownReader" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -7709,7 +7709,7 @@
         }
       }
     },
-    "lc.appSettings.hideLiveContainerDesc" : {
+    "lc.appSettings.hideMarkdownReaderDesc" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -25689,7 +25689,7 @@
       }
     },
     "lc.settings.multiLCLaunchPriorityDesc" : {
-      "comment" : "Drag LiveContainers to choose which one is tried first when launching shared apps.",
+      "comment" : "Drag MarkdownReaders to choose which one is tried first when launching shared apps.",
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {

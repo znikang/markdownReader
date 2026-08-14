@@ -1,11 +1,11 @@
 //
 //  SideStoreHooks.m
-//  LiveContainer
+//  MarkdownReader
 //
 //  Created by s s on 2026/8/6.
 //
-#include "../LiveContainer/utils.h"
-#include "../LiveContainer/LCSharedUtils.h"
+#include "../MarkdownReader/utils.h"
+#include "../MarkdownReader/LCSharedUtils.h"
 #include "XPCServer.h"
 @import UserNotifications;
 @import UIKit;
@@ -55,7 +55,7 @@
 }
 
 + (NSString*)hook_appbundleIdentifier {
-    return @"com.kdt.livecontainer";
+    return @"com.kdt.markdownreader";
 }
 
 - (NSString*)hook_altstoreAppGroup {
@@ -79,7 +79,7 @@ NSURL* SideStoreSource_hook_altStoreSourceURL(id self, SEL cmd) {
     static NSURL* sourceURL = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        sourceURL = [NSURL URLWithString:@"https://github.com/LiveContainer/LiveContainer/releases/download/1.0/apps_ss_lc.json"];
+        sourceURL = [NSURL URLWithString:@"https://github.com/MarkdownReader/MarkdownReader/releases/download/1.0/apps_ss_lc.json"];
     });
     return sourceURL;
 }

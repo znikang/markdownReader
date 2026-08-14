@@ -53,7 +53,7 @@ private func resolveType(_ mangledTypeName: String) throws -> any Any.Type {
 struct SideStoreIntentCaller {
     static let shared = SideStoreIntentCaller()
     
-    // call this when a IntentContext already exists (when sidestore is loaded in LiveContainer itself)
+    // call this when a IntentContext already exists (when sidestore is loaded in MarkdownReader itself)
     func callRefreshIntent(mangledTypeName: String) async throws {
         let resolvedType = try resolveType(mangledTypeName)
         guard let intentType = resolvedType as? any ProgressReportingIntent.Type else {

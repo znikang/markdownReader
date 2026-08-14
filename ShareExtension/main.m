@@ -1,12 +1,12 @@
 //
 //  main.m
-//  LiveContainer
+//  MarkdownReader
 //
 //  Created by s s on 2026/2/17.
 //
 #import "LCShareExtensionLauncher.h"
-#import "../LiveContainer/utils.h"
-#import "../LiveContainer/UIKitPrivate.h"
+#import "../MarkdownReader/utils.h"
+#import "../MarkdownReader/UIKitPrivate.h"
 
 static Class LSApplicationWorkspaceClass;
 static Class _LSOpenConfigurationClass;
@@ -28,7 +28,7 @@ static Class _LSOpenConfigurationClass;
 
     NSString* bundleIdToLaunch = nil;
     NSString* scheme = url.scheme;
-    if([scheme isEqualToString:@"livecontainer"] || [scheme isEqualToString:@"sidestore"]) {
+    if([scheme isEqualToString:@"markdownreader"] || [scheme isEqualToString:@"sidestore"]) {
         bundleIdToLaunch = NSBundle.mainBundle.bundleIdentifier.stringByDeletingPathExtension;
     } else {
         bundleIdToLaunch = [NSUserDefaults.lcSharedDefaults stringForKey:[NSString stringWithFormat:@"LCBundleID.%@", scheme]];

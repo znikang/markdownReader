@@ -1,6 +1,6 @@
 //
 //  MultitaskDockView.swift
-//  LiveContainer
+//  MarkdownReader
 //
 //  Created by boa-z on 2025/6/28.
 //
@@ -17,7 +17,7 @@ class AppInfoProvider {
     
     private var infoCacheByUUID = [String: LCAppInfo]()
     private var infoCacheByName = [String: LCAppInfo]()
-    private let cacheQueue = DispatchQueue(label: "com.livecontainer.appinfoprovider.cachequeue", attributes: .concurrent)
+    private let cacheQueue = DispatchQueue(label: "com.markdownreader.appinfoprovider.cachequeue", attributes: .concurrent)
     
     private init() {}
     
