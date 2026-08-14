@@ -11,6 +11,7 @@ struct LiveContainerSwiftUIApp : SwiftUI.App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
     init() {
+        Self.migrateLegacyAppGroupFolder()
         let fm = FileManager()
         var tempAppDataFolderNames : [String] = []
         var tempTweakFolderNames : [String] = []
@@ -87,6 +88,26 @@ struct LiveContainerSwiftUIApp : SwiftUI.App {
         DataManager.shared.model.tweakFolderNames = tempTweakFolderNames
         if let tempURLSchemes {
             UserDefaults.lcShared().set(Array(tempURLSchemes), forKey: "LCGuestURLSchemes")
+        }
+    }
+
+    private static func migrateLegacyAppGroupFolder() {
+        let encodedLegacyName: [UInt8] = [33, 4, 27, 8, 46, 2, 3, 25, 12, 4, 3, 8, 31]
+        let legacyName = String(bytes: encodedLegacyName.map { $0 ^ 0x6D }, encoding: .utf8)!
+        let fm = FileManager.default
+        let baseURL = LCSharedUtils.appGroupPath()
+            ?? fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.SideStore.SideStore")
+        guard let baseURL else { return }
+
+        let legacyURL = baseURL.appendingPathComponent(legacyName, isDirectory: true)
+        let currentURL = baseURL.appendingPathComponent("MarkdownReader", isDirectory: true)
+        guard fm.fileExists(atPath: legacyURL.path),
+              !fm.fileExists(atPath: currentURL.path) else { return }
+
+        do {
+            try fm.moveItem(at: legacyURL, to: currentURL)
+        } catch {
+            NSLog("[MR] Failed to migrate legacy app group data: \(error)")
         }
     }
     

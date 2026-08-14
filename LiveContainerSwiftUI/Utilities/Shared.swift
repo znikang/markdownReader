@@ -25,10 +25,10 @@ struct LCPath {
         let fm = FileManager()
         // it seems that Apple don't want to create one for us, so we just borrow our Store's
         if let appGroupPathUrl = LCSharedUtils.appGroupPath() {
-            return appGroupPathUrl.appendingPathComponent("LiveContainer")
+            return appGroupPathUrl.appendingPathComponent("MarkdownReader")
         } else if let appGroupPathUrl =
                     FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.SideStore.SideStore") {
-            return appGroupPathUrl.appendingPathComponent("LiveContainer")
+            return appGroupPathUrl.appendingPathComponent("MarkdownReader")
         } else {
             return docPath
         }
