@@ -116,6 +116,8 @@ private struct LaunchPageA: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var selectedMindMapFile: URL?
+    @State private var selectedMindMapNodeKey: String?
+    @State private var selectedMindMapNodeTitle: String?
     @State private var confirmingMindMapEdit = false
 
     private var storageURL: URL {
@@ -300,23 +302,56 @@ private struct LaunchPageA: View {
 
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(localFiles, id: \.path) { file in
-                            Button { selectedMindMapFile = file } label: {
-                                HStack(spacing: 8) {
-                                    Image(systemName: selectedMindMapFile == file ? "checkmark.circle.fill" : "circle")
-                                        .foregroundColor(.accentColor)
-                                    Text(file.deletingPathExtension().lastPathComponent)
-                                        .fontWeight(.medium)
-                                        .lineLimit(1)
+                            VStack(alignment: .leading, spacing: 7) {
+                                Button {
+                                    selectedMindMapFile = file
+                                    selectedMindMapNodeKey = file.path
+                                    selectedMindMapNodeTitle = file.deletingPathExtension().lastPathComponent
+                                } label: {
+                                    HStack(spacing: 8) {
+                                        Image(systemName: selectedMindMapNodeKey == file.path ? "checkmark.circle.fill" : "circle")
+                                            .foregroundColor(.accentColor)
+                                        Text(file.deletingPathExtension().lastPathComponent)
+                                            .fontWeight(.medium)
+                                            .lineLimit(1)
+                                    }
+                                    .padding(.horizontal, 14).padding(.vertical, 10)
+                                    .background(
+                                        selectedMindMapNodeKey == file.path
+                                            ? Color.accentColor.opacity(0.16)
+                                            : Color(UIColor.secondarySystemGroupedBackground),
+                                        in: RoundedRectangle(cornerRadius: 10)
+                                    )
                                 }
-                                .padding(.horizontal, 14).padding(.vertical, 10)
-                                .background(
-                                    selectedMindMapFile == file
-                                        ? Color.accentColor.opacity(0.16)
-                                        : Color(UIColor.secondarySystemGroupedBackground),
-                                    in: RoundedRectangle(cornerRadius: 10)
-                                )
+                                .buttonStyle(.plain)
+
+                                ForEach(Array(outlineHeadings(for: file).enumerated()), id: \.offset) { index, heading in
+                                    let nodeKey = "\(file.path)#\(index)"
+                                    Button {
+                                        selectedMindMapFile = file
+                                        selectedMindMapNodeKey = nodeKey
+                                        selectedMindMapNodeTitle = heading.title
+                                    } label: {
+                                        HStack(spacing: 7) {
+                                            Image(systemName: "arrow.turn.down.right")
+                                                .font(.caption)
+                                                .foregroundColor(.accentColor.opacity(0.7))
+                                            Text(heading.title)
+                                                .font(.subheadline)
+                                                .lineLimit(1)
+                                        }
+                                        .padding(.horizontal, 11).padding(.vertical, 8)
+                                        .background(
+                                            selectedMindMapNodeKey == nodeKey
+                                                ? Color.accentColor.opacity(0.16)
+                                                : Color(UIColor.tertiarySystemGroupedBackground),
+                                            in: RoundedRectangle(cornerRadius: 9)
+                                        )
+                                    }
+                                    .buttonStyle(.plain)
+                                    .padding(.leading, CGFloat(heading.level) * 24)
+                                }
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -329,7 +364,7 @@ private struct LaunchPageA: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("已選取").font(.caption).foregroundColor(.secondary)
-                        Text(selectedMindMapFile.deletingPathExtension().lastPathComponent)
+                        Text(selectedMindMapNodeTitle ?? selectedMindMapFile.deletingPathExtension().lastPathComponent)
                             .font(.subheadline.weight(.semibold)).lineLimit(1)
                     }
                     Spacer()
