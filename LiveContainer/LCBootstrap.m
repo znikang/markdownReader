@@ -856,7 +856,7 @@ int LiveContainerMain(int argc, char *argv[]) {
         }
     }
     
-    void *LiveContainerSwiftUIHandle = dlopen("@executable_path/Frameworks/LiveContainerSwiftUI.framework/LiveContainerSwiftUI", RTLD_LAZY);
+    void *LiveContainerSwiftUIHandle = dlopen("@executable_path/Frameworks/MarkdownReaderUI.framework/MarkdownReaderUI", RTLD_LAZY);
     NSCAssert(LiveContainerSwiftUIHandle, @"%s", dlerror());
     
     if(sideStoreExist) {

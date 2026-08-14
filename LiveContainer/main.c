@@ -34,7 +34,7 @@ int LiveContainerMainC(int argc, char *argv[]) {
     remove(path);
     
 loadlc:
-    lcShared = dlopen("@executable_path/Frameworks/LiveContainerShared.framework/LiveContainerShared", RTLD_LAZY|RTLD_GLOBAL);
+    lcShared = dlopen("@executable_path/Frameworks/MarkdownReaderShared.framework/MarkdownReaderShared", RTLD_LAZY|RTLD_GLOBAL);
     lcMain = dlsym(lcShared, "LiveContainerMain");
     __attribute__((musttail)) return lcMain(argc, argv);
 }

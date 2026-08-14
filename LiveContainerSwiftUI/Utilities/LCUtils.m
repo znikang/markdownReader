@@ -9,7 +9,7 @@
 #import "LCAppInfo.h"
 #import "../../MultitaskSupport/DecoratedAppSceneViewController.h"
 #import "../../ZSign/zsigner.h"
-#import "LiveContainerSwiftUI-Swift.h"
+#import "MarkdownReaderUI-Swift.h"
 
 // make SFSafariView happy and open data: URLs
 @implementation NSURL(hack)

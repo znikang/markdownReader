@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "17413FB42D9C0BAE00F3F928"
-               BuildableName = "LiveContainerSwiftUI.framework"
+               BuildableName = "MarkdownReaderUI.framework"
                BlueprintName = "LiveContainerSwiftUI"
                ReferencedContainer = "container:LiveContainer.xcodeproj">
             </BuildableReference>
@@ -51,7 +51,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "17413FB42D9C0BAE00F3F928"
-            BuildableName = "LiveContainerSwiftUI.framework"
+            BuildableName = "MarkdownReaderUI.framework"
             BlueprintName = "LiveContainerSwiftUI"
             ReferencedContainer = "container:LiveContainer.xcodeproj">
          </BuildableReference>
