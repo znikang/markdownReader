@@ -124,6 +124,9 @@ private struct LaunchPageA: View {
     @State private var selectedMindMapNodeTitle: String?
     @State private var confirmingMindMapEdit = false
     @State private var confirmingMindMapDelete = false
+    @State private var isSelectingFiles = false
+    @State private var selectedFilePaths = Set<String>()
+    @State private var choosingMoveDestination = false
 
     private var storageURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -206,6 +209,17 @@ private struct LaunchPageA: View {
         } message: {
             Text("刪除後無法從 App 內復原。")
         }
+        .confirmationDialog(
+            "搬移 \(selectedFilePaths.count) 個文件到…",
+            isPresented: $choosingMoveDestination,
+            titleVisibility: .visible
+        ) {
+            Button("根目錄") { moveSelectedFiles(to: storageURL) }
+            ForEach(localFolders, id: \.path) { folder in
+                Button(folder.lastPathComponent) { moveSelectedFiles(to: folder) }
+            }
+            Button("取消", role: .cancel) {}
+        }
     }
 
     private var workspaceView: some View {
@@ -224,6 +238,12 @@ private struct LaunchPageA: View {
                     Text(selectedTab == .outline ? "本地資料" : "心智圖預覽")
                         .font(.title2.bold())
                     Spacer()
+                    if selectedTab == .outline {
+                        Button(isSelectingFiles ? "取消選取" : "多選") {
+                            isSelectingFiles.toggle()
+                            if !isSelectingFiles { selectedFilePaths.removeAll() }
+                        }
+                    }
                     Menu {
                         Button("新增文件", systemImage: "square.and.pencil", action: newDocument)
                         Button("新增資料夾", systemImage: "folder.badge.plus") { creatingFolder = true }
@@ -261,8 +281,9 @@ private struct LaunchPageA: View {
     }
 
     private var outlineBrowser: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 8) {
+        VStack(spacing: 0) {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 8) {
                 if let activeFolder {
                     Button {
                         self.activeFolder = nil
@@ -307,11 +328,20 @@ private struct LaunchPageA: View {
                     .buttonStyle(.plain)
                 }
                 }
-                ForEach(visibleOutlineFiles, id: \.path) { file in
+                    ForEach(visibleOutlineFiles, id: \.path) { file in
                     VStack(alignment: .leading, spacing: 0) {
-                        Button { openLocalFile(file) } label: {
+                        Button {
+                            if isSelectingFiles {
+                                toggleFileSelection(file)
+                            } else {
+                                openLocalFile(file)
+                            }
+                        } label: {
                             HStack(spacing: 10) {
-                                Image(systemName: "doc.text.fill").foregroundColor(.accentColor)
+                                Image(systemName: isSelectingFiles
+                                      ? (selectedFilePaths.contains(file.path) ? "checkmark.circle.fill" : "circle")
+                                      : "doc.text.fill")
+                                    .foregroundColor(.accentColor)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(file.deletingPathExtension().lastPathComponent).fontWeight(.semibold)
                                     Text(file.lastPathComponent).font(.caption).foregroundColor(.secondary)
@@ -323,7 +353,8 @@ private struct LaunchPageA: View {
                         }
                         .buttonStyle(.plain)
 
-                        ForEach(outlineHeadings(for: file)) { heading in
+                        if !isSelectingFiles {
+                            ForEach(outlineHeadings(for: file)) { heading in
                             Button { openLocalFile(file) } label: {
                                 HStack(spacing: 8) {
                                     Rectangle()
@@ -340,11 +371,31 @@ private struct LaunchPageA: View {
                             }
                             .buttonStyle(.plain)
                         }
+                        }
                     }
                     .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
                 }
+                }
+                .padding()
             }
-            .padding()
+
+            if isSelectingFiles {
+                Divider()
+                HStack {
+                    Text("已選取 \(selectedFilePaths.count) 個文件")
+                        .font(.subheadline).foregroundColor(.secondary)
+                    Spacer()
+                    Button("全部") {
+                        selectedFilePaths = Set(visibleOutlineFiles.map(\.path))
+                    }
+                    .buttonStyle(.bordered)
+                    Button("搬移") { choosingMoveDestination = true }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(selectedFilePaths.isEmpty)
+                }
+                .padding()
+                .background(Color(UIColor.secondarySystemGroupedBackground))
+            }
         }
     }
 
@@ -637,6 +688,37 @@ private struct LaunchPageA: View {
         selectedMindMapFile = nil
         selectedMindMapNodeKey = nil
         selectedMindMapNodeTitle = nil
+    }
+
+    private func toggleFileSelection(_ file: URL) {
+        if selectedFilePaths.contains(file.path) {
+            selectedFilePaths.remove(file.path)
+        } else {
+            selectedFilePaths.insert(file.path)
+        }
+    }
+
+    private func moveSelectedFiles(to destinationFolder: URL) {
+        var firstError: Error?
+        for path in selectedFilePaths {
+            let source = URL(fileURLWithPath: path)
+            let sourceDirectory = source.deletingLastPathComponent().standardizedFileURL
+            guard sourceDirectory != destinationFolder.standardizedFileURL else { continue }
+            do {
+                let destination = uniqueDestination(for: source.lastPathComponent, in: destinationFolder)
+                try FileManager.default.moveItem(at: source, to: destination)
+                if currentFile?.standardizedFileURL == source.standardizedFileURL {
+                    currentFile = destination
+                }
+            } catch {
+                if firstError == nil { firstError = error }
+            }
+        }
+        selectedFilePaths.removeAll()
+        isSelectingFiles = false
+        refreshFiles()
+        clearMindMapSelection()
+        if let firstError { errorMessage = firstError.localizedDescription }
     }
 
     private func outlineHeadings(for file: URL) -> [MarkdownHeading] {
