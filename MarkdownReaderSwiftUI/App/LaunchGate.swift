@@ -114,10 +114,15 @@ private struct LaunchPageA: View {
             ZStack {
                 Color(UIColor.systemGroupedBackground).ignoresSafeArea()
                 ScrollView {
-                    Text(renderedMarkdown)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .textSelection(.enabled)
-                        .padding()
+                    LazyVStack(alignment: .leading, spacing: 14) {
+                        ForEach(Array(markdownBlocks.enumerated()), id: \.offset) { _, block in
+                            MarkdownBlockView(block: block)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 18)
                 }
 
                 if isLoading {
@@ -180,11 +185,8 @@ private struct LaunchPageA: View {
         }
     }
 
-    private var renderedMarkdown: AttributedString {
-        (try? AttributedString(
-            markdown: markdown,
-            options: .init(interpretedSyntax: .full)
-        )) ?? AttributedString(markdown)
+    private var markdownBlocks: [MarkdownBlock] {
+        MarkdownBlock.parse(markdown)
     }
 
     private func loadFile(_ url: URL) {
@@ -231,6 +233,151 @@ private struct LaunchPageA: View {
             } catch {
                 errorMessage = error.localizedDescription
             }
+        }
+    }
+}
+
+private enum MarkdownBlock {
+    case heading(Int, String)
+    case paragraph(String)
+    case bullet(String)
+    case numbered(String, String)
+    case quote(String)
+    case code(String)
+    case divider
+
+    static func parse(_ source: String) -> [MarkdownBlock] {
+        let lines = source.components(separatedBy: .newlines)
+        var blocks: [MarkdownBlock] = []
+        var paragraph: [String] = []
+        var code: [String] = []
+        var inCode = false
+
+        func flushParagraph() {
+            guard !paragraph.isEmpty else { return }
+            blocks.append(.paragraph(paragraph.joined(separator: " ")))
+            paragraph.removeAll()
+        }
+
+        for line in lines {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("```") {
+                if inCode {
+                    blocks.append(.code(code.joined(separator: "\n")))
+                    code.removeAll()
+                } else {
+                    flushParagraph()
+                }
+                inCode.toggle()
+                continue
+            }
+            if inCode {
+                code.append(line)
+                continue
+            }
+            if trimmed.isEmpty {
+                flushParagraph()
+            } else if trimmed == "---" || trimmed == "***" || trimmed == "___" {
+                flushParagraph()
+                blocks.append(.divider)
+            } else if let heading = parseHeading(trimmed) {
+                flushParagraph()
+                blocks.append(.heading(heading.level, heading.text))
+            } else if trimmed.hasPrefix("> ") {
+                flushParagraph()
+                blocks.append(.quote(String(trimmed.dropFirst(2))))
+            } else if trimmed.hasPrefix("- ") || trimmed.hasPrefix("* ") || trimmed.hasPrefix("+ ") {
+                flushParagraph()
+                blocks.append(.bullet(String(trimmed.dropFirst(2))))
+            } else if let item = parseNumbered(trimmed) {
+                flushParagraph()
+                blocks.append(.numbered(item.number, item.text))
+            } else {
+                paragraph.append(trimmed)
+            }
+        }
+        flushParagraph()
+        if inCode, !code.isEmpty { blocks.append(.code(code.joined(separator: "\n"))) }
+        return blocks
+    }
+
+    private static func parseHeading(_ line: String) -> (level: Int, text: String)? {
+        let count = line.prefix(while: { $0 == "#" }).count
+        guard (1...6).contains(count), line.dropFirst(count).hasPrefix(" ") else { return nil }
+        return (count, String(line.dropFirst(count + 1)))
+    }
+
+    private static func parseNumbered(_ line: String) -> (number: String, text: String)? {
+        guard let separator = line.firstIndex(of: ".") else { return nil }
+        let number = String(line[..<separator])
+        let rest = line[line.index(after: separator)...]
+        guard !number.isEmpty, number.allSatisfy(\.isNumber), rest.hasPrefix(" ") else { return nil }
+        return (number, String(rest.dropFirst()))
+    }
+}
+
+private struct MarkdownBlockView: View {
+    let block: MarkdownBlock
+
+    var body: some View {
+        switch block {
+        case let .heading(level, value):
+            Text(inline(value))
+                .font(headingFont(level))
+                .fontWeight(level <= 2 ? .bold : .semibold)
+                .padding(.top, level == 1 ? 8 : 3)
+        case let .paragraph(value):
+            Text(inline(value))
+                .font(.body)
+                .lineSpacing(5)
+        case let .bullet(value):
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text("•").fontWeight(.bold)
+                Text(inline(value)).lineSpacing(4)
+            }
+        case let .numbered(number, value):
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                Text("\(number).").fontWeight(.semibold)
+                Text(inline(value)).lineSpacing(4)
+            }
+        case let .quote(value):
+            HStack(spacing: 12) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(Color.accentColor.opacity(0.65))
+                    .frame(width: 4)
+                Text(inline(value))
+                    .foregroundStyle(.secondary)
+                    .font(.body.italic())
+            }
+            .padding(.vertical, 3)
+        case let .code(value):
+            ScrollView(.horizontal, showsIndicators: false) {
+                Text(value)
+                    .font(.system(.callout, design: .monospaced))
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(14)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+        case .divider:
+            Divider().padding(.vertical, 4)
+        }
+    }
+
+    private func inline(_ value: String) -> AttributedString {
+        (try? AttributedString(
+            markdown: value,
+            options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        )) ?? AttributedString(value)
+    }
+
+    private func headingFont(_ level: Int) -> Font {
+        switch level {
+        case 1: return .largeTitle
+        case 2: return .title
+        case 3: return .title2
+        case 4: return .title3
+        default: return .headline
         }
     }
 }
