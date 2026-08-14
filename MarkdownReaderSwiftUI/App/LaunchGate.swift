@@ -301,29 +301,35 @@ private struct LaunchPageA: View {
                     Rectangle().fill(Color.accentColor.opacity(0.5)).frame(width: 28, height: 2)
 
                     VStack(alignment: .leading, spacing: 12) {
-                        ForEach(localFiles, id: \.path) { file in
+                        ForEach(mindMapNodes) { node in
                             VStack(alignment: .leading, spacing: 7) {
                                 Button {
-                                    selectedMindMapFile = file
-                                    selectedMindMapNodeKey = file.path
-                                    selectedMindMapNodeTitle = file.deletingPathExtension().lastPathComponent
+                                    selectedMindMapFile = node.file
+                                    selectedMindMapNodeKey = node.file.path
+                                    selectedMindMapNodeTitle = node.title
                                 } label: {
                                     HStack(spacing: 8) {
-                                        Image(systemName: selectedMindMapNodeKey == file.path ? "checkmark.circle.fill" : "circle")
+                                        if node.depth > 0 {
+                                            Image(systemName: "arrow.turn.down.right")
+                                                .font(.caption)
+                                                .foregroundColor(.accentColor.opacity(0.7))
+                                        }
+                                        Image(systemName: selectedMindMapNodeKey == node.file.path ? "checkmark.circle.fill" : "circle")
                                             .foregroundColor(.accentColor)
-                                        Text(file.deletingPathExtension().lastPathComponent)
+                                        Text(node.title)
                                             .fontWeight(.medium)
                                             .lineLimit(1)
                                     }
                                     .padding(.horizontal, 14).padding(.vertical, 10)
                                     .background(
-                                        selectedMindMapNodeKey == file.path
+                                        selectedMindMapNodeKey == node.file.path
                                             ? Color.accentColor.opacity(0.16)
                                             : Color(UIColor.secondarySystemGroupedBackground),
                                         in: RoundedRectangle(cornerRadius: 10)
                                     )
                                 }
                                 .buttonStyle(.plain)
+                                .padding(.leading, CGFloat(node.depth) * 28)
                             }
                         }
                     }
@@ -399,7 +405,48 @@ private struct LaunchPageA: View {
     }
 
     private var markdownBlocks: [MarkdownBlock] {
-        MarkdownBlock.parse(markdown)
+        let visibleMarkdown = markdown
+            .components(separatedBy: .newlines)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("###### ") }
+            .joined(separator: "\n")
+        return MarkdownBlock.parse(visibleMarkdown)
+    }
+
+    private var mindMapNodes: [MindMapDisplayNode] {
+        let filesByTitle = Dictionary(uniqueKeysWithValues: localFiles.map {
+            ($0.deletingPathExtension().lastPathComponent, $0)
+        })
+        let sortedTitles = filesByTitle.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        let parentByTitle = Dictionary(uniqueKeysWithValues: sortedTitles.map { title in
+            (title, parentTitle(for: filesByTitle[title]!))
+        })
+        var children: [String: [String]] = [:]
+        for title in sortedTitles {
+            guard let parent = parentByTitle[title] ?? nil,
+                  parent != title,
+                  filesByTitle[parent] != nil else { continue }
+            children[parent, default: []].append(title)
+        }
+        for key in children.keys { children[key]?.sort { $0.localizedStandardCompare($1) == .orderedAscending } }
+
+        var result: [MindMapDisplayNode] = []
+        var visited = Set<String>()
+        func append(_ title: String, depth: Int, ancestors: Set<String>) {
+            guard !ancestors.contains(title), !visited.contains(title), let file = filesByTitle[title] else { return }
+            visited.insert(title)
+            result.append(MindMapDisplayNode(file: file, title: title, depth: depth))
+            var nextAncestors = ancestors
+            nextAncestors.insert(title)
+            for child in children[title, default: []] { append(child, depth: depth + 1, ancestors: nextAncestors) }
+        }
+
+        let roots = sortedTitles.filter { title in
+            guard let parent = parentByTitle[title] ?? nil else { return true }
+            return parent == title || filesByTitle[parent] == nil
+        }
+        for root in roots { append(root, depth: 0, ancestors: []) }
+        for remaining in sortedTitles where !visited.contains(remaining) { append(remaining, depth: 0, ancestors: []) }
+        return result
     }
 
     private func loadFile(_ url: URL) {
@@ -482,8 +529,20 @@ private struct LaunchPageA: View {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             let level = trimmed.prefix(while: { $0 == "#" }).count
             guard (1...6).contains(level), trimmed.dropFirst(level).hasPrefix(" ") else { return nil }
+            if level == 6 { return nil }
             return MarkdownHeading(level: level, title: String(trimmed.dropFirst(level + 1)))
         }
+    }
+
+    private func parentTitle(for file: URL) -> String? {
+        guard let text = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+        for line in text.components(separatedBy: .newlines) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard trimmed.hasPrefix("###### ") else { continue }
+            let parent = String(trimmed.dropFirst(7)).trimmingCharacters(in: .whitespacesAndNewlines)
+            return parent.isEmpty ? nil : parent
+        }
+        return nil
     }
 
     private func openLocalFile(_ url: URL) {
@@ -554,6 +613,13 @@ private struct MarkdownHeading: Identifiable {
     let id = UUID()
     let level: Int
     let title: String
+}
+
+private struct MindMapDisplayNode: Identifiable {
+    var id: String { file.path }
+    let file: URL
+    let title: String
+    let depth: Int
 }
 
 private enum MarkdownBlock {
