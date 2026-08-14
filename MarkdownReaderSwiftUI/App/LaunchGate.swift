@@ -127,6 +127,7 @@ private struct LaunchPageA: View {
     @State private var isSelectingFiles = false
     @State private var selectedFilePaths = Set<String>()
     @State private var choosingMoveDestination = false
+    @State private var isSidebarExpanded = true
 
     private var storageURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -225,14 +226,27 @@ private struct LaunchPageA: View {
     private var workspaceView: some View {
         HStack(spacing: 0) {
             VStack(spacing: 10) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.22)) {
+                        isSidebarExpanded.toggle()
+                    }
+                } label: {
+                    Image(systemName: isSidebarExpanded ? "chevron.left" : "chevron.right")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(width: isSidebarExpanded ? 62 : 36, height: 34)
+                        .background(Color(UIColor.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                }
+                .accessibilityLabel(isSidebarExpanded ? "收合側邊欄" : "展開側邊欄")
+
                 workspaceTabButton(.outline, icon: "list.bullet.indent", title: "大綱")
                 workspaceTabButton(.mindMap, icon: "point.3.connected.trianglepath.dotted", title: "心智圖")
                 workspaceTabButton(.help, icon: "questionmark.circle", title: "說明")
                 Spacer()
             }
             .padding(.vertical, 16)
-            .frame(width: 76)
+            .frame(width: isSidebarExpanded ? 76 : 46)
             .background(Color(UIColor.secondarySystemGroupedBackground))
+            .animation(.easeInOut(duration: 0.22), value: isSidebarExpanded)
 
             VStack(spacing: 0) {
                 HStack {
@@ -286,12 +300,15 @@ private struct LaunchPageA: View {
         } label: {
             VStack(spacing: 5) {
                 Image(systemName: icon).font(.title3)
-                Text(title).font(.caption2)
+                if isSidebarExpanded {
+                    Text(title).font(.caption2)
+                }
             }
             .foregroundColor(selectedTab == tab ? .white : .accentColor)
-            .frame(width: 62, height: 58)
+            .frame(width: isSidebarExpanded ? 62 : 36, height: isSidebarExpanded ? 58 : 40)
             .background(selectedTab == tab ? Color.accentColor : Color.clear, in: RoundedRectangle(cornerRadius: 12))
         }
+        .accessibilityLabel(title)
     }
 
     private var helpView: some View {
