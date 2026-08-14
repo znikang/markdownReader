@@ -57,8 +57,6 @@ struct LCSettingsView: View {
     
     @State private var isViewAppeared = false
     
-    let storeName = LCUtils.getStoreName()
-    
     init() {
         _certificateDataFound = State(initialValue: LCSharedUtils.certificatePassword() != nil)
         _store = State(initialValue: LCUtils.store())
@@ -82,18 +80,6 @@ struct LCSettingsView: View {
                                 Text("lc.settings.removeCertificate".loc)
                             }
                         }
-                        if store == .AltStore || store == .SideStore {
-                            Button {
-                                Task{ await importCertificateFromSideStore() }
-                            } label: {
-                                if certificateDataFound {
-                                    Text("lc.settings.refreshCertificateFromStore %@".localizeWithFormat(storeName))
-                                } else {
-                                    Text("lc.settings.importCertificateFromStore %@".localizeWithFormat(storeName))
-                                }
-                            }
-                        }
-                        
                         NavigationLink {
                             LCJITLessDiagnoseView()
                         } label: {
