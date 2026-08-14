@@ -31,7 +31,7 @@ final class LaunchGateRouter: ObservableObject {
 
     @discardableResult
     func handle(url: URL) -> Bool {
-        guard url.scheme?.lowercased() == "testapp",
+        guard url.scheme?.lowercased() == "modelonerun",
               url.host?.lowercased() == "page-b" else {
             return false
         }
@@ -101,7 +101,7 @@ private struct LaunchPageA: View {
                     .font(.system(size: 72, weight: .bold))
                 Text("一般啟動首頁")
                     .font(.title2)
-                Text("使用 testapp://page-b 開啟即可進入")
+                Text("使用 modelonerun://page-b 開啟即可進入")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

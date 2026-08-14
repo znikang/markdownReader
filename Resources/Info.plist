@@ -45,7 +45,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>livecontainer</string>
-				<string>testapp</string>
+				<string>modelonerun</string>
 			</array>
 		</dict>
 	</array>
