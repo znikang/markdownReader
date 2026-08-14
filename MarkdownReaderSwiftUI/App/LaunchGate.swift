@@ -115,6 +115,8 @@ private struct LaunchPageA: View {
     @State private var remoteURL = ""
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var selectedMindMapFile: URL?
+    @State private var confirmingMindMapEdit = false
 
     private var storageURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -169,6 +171,16 @@ private struct LaunchPageA: View {
             Button("OK", role: .cancel) { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "未知錯誤")
+        }
+        .confirmationDialog(
+            "要編輯「\(selectedMindMapFile?.deletingPathExtension().lastPathComponent ?? "文件")」嗎？",
+            isPresented: $confirmingMindMapEdit,
+            titleVisibility: .visible
+        ) {
+            Button("進入編輯模式") { openSelectedMindMapForEditing() }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("進入後可修改內容，必須按儲存才會寫入文件。")
         }
     }
 
@@ -275,34 +287,60 @@ private struct LaunchPageA: View {
     }
 
     private var mindMapPreview: some View {
-        ScrollView([.horizontal, .vertical]) {
-            HStack(alignment: .center, spacing: 18) {
-                Text("MarkdownReader")
-                    .font(.headline)
-                    .padding(.horizontal, 18).padding(.vertical, 12)
-                    .foregroundColor(.white)
-                    .background(Color.accentColor, in: Capsule())
+        VStack(spacing: 0) {
+            ScrollView([.horizontal, .vertical]) {
+                HStack(alignment: .center, spacing: 18) {
+                    Text("MarkdownReader")
+                        .font(.headline)
+                        .padding(.horizontal, 18).padding(.vertical, 12)
+                        .foregroundColor(.white)
+                        .background(Color.accentColor, in: Capsule())
 
-                Rectangle().fill(Color.accentColor.opacity(0.5)).frame(width: 28, height: 2)
+                    Rectangle().fill(Color.accentColor.opacity(0.5)).frame(width: 28, height: 2)
 
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(localFiles, id: \.path) { file in
-                        Button { openLocalFile(file) } label: {
-                            HStack(spacing: 8) {
-                                Circle().fill(Color.accentColor).frame(width: 7, height: 7)
-                                Text(file.deletingPathExtension().lastPathComponent)
-                                    .fontWeight(.medium)
-                                    .lineLimit(1)
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(localFiles, id: \.path) { file in
+                            Button { selectedMindMapFile = file } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: selectedMindMapFile == file ? "checkmark.circle.fill" : "circle")
+                                        .foregroundColor(.accentColor)
+                                    Text(file.deletingPathExtension().lastPathComponent)
+                                        .fontWeight(.medium)
+                                        .lineLimit(1)
+                                }
+                                .padding(.horizontal, 14).padding(.vertical, 10)
+                                .background(
+                                    selectedMindMapFile == file
+                                        ? Color.accentColor.opacity(0.16)
+                                        : Color(UIColor.secondarySystemGroupedBackground),
+                                    in: RoundedRectangle(cornerRadius: 10)
+                                )
                             }
-                            .padding(.horizontal, 14).padding(.vertical, 10)
-                            .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
+                .padding(30)
+                .frame(minWidth: 500, minHeight: 350, alignment: .leading)
             }
-            .padding(30)
-            .frame(minWidth: 500, minHeight: 350, alignment: .leading)
+
+            if let selectedMindMapFile {
+                Divider()
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("已選取").font(.caption).foregroundColor(.secondary)
+                        Text(selectedMindMapFile.deletingPathExtension().lastPathComponent)
+                            .font(.subheadline.weight(.semibold)).lineLimit(1)
+                    }
+                    Spacer()
+                    Button("閱讀") { openLocalFile(selectedMindMapFile) }
+                        .buttonStyle(.bordered)
+                    Button("編輯") { confirmingMindMapEdit = true }
+                        .buttonStyle(.borderedProminent)
+                }
+                .padding()
+                .background(Color(UIColor.secondarySystemGroupedBackground))
+            }
         }
     }
 
@@ -449,6 +487,12 @@ private struct LaunchPageA: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func openSelectedMindMapForEditing() {
+        guard let selectedMindMapFile else { return }
+        openLocalFile(selectedMindMapFile)
+        if currentFile != nil { screen = .editor }
     }
 
     private func saveDocument() {
