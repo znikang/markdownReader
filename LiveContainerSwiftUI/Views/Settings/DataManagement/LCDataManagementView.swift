@@ -7,16 +7,7 @@
 
 import SwiftUI
 
-struct LCFolderPath {
-    var path : URL
-    var desc : String
-}
-
 struct LCDataManagementView : View {
-    @State var folderPaths : [LCFolderPath]
-    @State var filzaInstalled = false
-    @State var appeared = false
-    
     @StateObject private var appFolderRemovalAlert = YesNoHelper()
     @State private var folderRemoveCount = 0
     
@@ -31,14 +22,6 @@ struct LCDataManagementView : View {
     @State var successInfo = ""
     
     @EnvironmentObject private var sharedModel : SharedModel
-    
-    init() {
-        _folderPaths = State(initialValue: [
-            LCFolderPath(path: LCPath.docPath, desc: "Private Container"),
-            LCFolderPath(path: LCPath.lcGroupDocPath, desc: "App Group Container"),
-            LCFolderPath(path: Bundle.main.bundleURL, desc: "LiveContainer Bundle"),
-        ])
-    }
     
     var body: some View {
     
@@ -96,28 +79,6 @@ struct LCDataManagementView : View {
                 }
             }
             
-            Section {
-                ForEach(folderPaths, id:\.desc) { path in
-                    HStack(spacing: 10) {
-                        Text(path.desc)
-                        Spacer()
-                        if filzaInstalled {
-                            Button {
-                                openInFilza(path: path.path)
-                            } label: {
-                                Text("Filza")
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                        Button {
-                            copy(text: path.path.path)
-                        } label: {
-                            Image(systemName: "doc.on.doc")
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                }
-            }
         }
         .navigationTitle("lc.settings.dataManagement".loc)
         .navigationBarTitleDisplayMode(.inline)
@@ -189,21 +150,6 @@ struct LCDataManagementView : View {
     Text("lc.settings.cleanCacheConfirm".loc) 
 }
 
-        .onAppear {
-            onAppearFunc()
-        }
-    }
-    
-    func onAppearFunc() {
-        if !appeared {
-            for app in sharedModel.apps {
-                if app.appInfo.bundleIdentifier() == "com.tigisoftware.Filza" {
-                    filzaInstalled = true
-                    break
-                }
-            }
-            appeared = true
-        }
     }
     
     func cleanUpUnusedFolders() async {
@@ -461,24 +407,6 @@ struct LCDataManagementView : View {
         } catch {
             errorInfo = error.localizedDescription
             errorShow = true
-        }
-    }
-    
-    func copy(text: String) {
-        UIPasteboard.general.string = text
-    }
-    
-    func openInFilza(path: URL) {
-        let launchURLStr = "filza://view\(path.path)/."
-        Task {
-            do {
-                try await sharedModel.apps.first(where: { app in
-                    return app.appInfo.bundleIdentifier() == "com.tigisoftware.Filza"
-                })?.runApp(urlStr: launchURLStr)
-            } catch {
-                successInfo = error.localizedDescription
-                successShow = true
-            }
         }
     }
     
