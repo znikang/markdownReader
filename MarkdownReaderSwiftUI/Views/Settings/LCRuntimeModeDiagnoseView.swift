@@ -1,5 +1,5 @@
 //
-//  LCJITLessDiagnose.swift
+//  LCRuntimeModeDiagnose.swift
 //  MarkdownReaderSwiftUI
 //
 //  Created by s s on 2024/12/19.
@@ -24,7 +24,7 @@ struct LCEntitlementView : View {
             Form {
                 Section {
                     HStack {
-                        Text("lc.jitlessDiag.bundleId".loc)
+                        Text("lc.runtimeModeDiag.bundleId".loc)
                         Spacer()
                         Text(Bundle.main.bundleIdentifier ?? "lc.common.unknown".loc)
                             .foregroundStyle(entitlementReadSuccess && teamId != nil ? (isBundleIdCorrect ? .green : .red): .gray)
@@ -34,14 +34,14 @@ struct LCEntitlementView : View {
                     if entitlementReadSuccess {
                         if !isBundleIdCorrect && teamId != nil {
                             HStack {
-                                Text("lc.jitlessDiag.bundleIdExpected".loc)
+                                Text("lc.runtimeModeDiag.bundleIdExpected".loc)
                                 Spacer()
                                 Text(correctBundleId ?? "lc.common.unknown".loc)
                                     .foregroundStyle(.gray)
                             }
                         }
                         HStack {
-                            Text("lc.jitlessDiag.teamId".loc)
+                            Text("lc.runtimeModeDiag.teamId".loc)
                             Spacer()
                             Text(teamId ?? "lc.common.unknown".loc)
                                 .foregroundStyle(.gray)
@@ -145,7 +145,7 @@ struct LCEntitlementView : View {
     
 }
 
-struct LCJITLessDiagnoseView : View {
+struct LCRuntimeModeDiagnoseView : View {
     @State var loaded = false
     @State var appGroupId = "Unknown"
     @State var store : Store = .SideStore
@@ -158,7 +158,7 @@ struct LCJITLessDiagnoseView : View {
     @State var certificateStatus : Int = -1
     @State var certificateValidateUntil : String? = nil
     
-    @State var isJITLessTestInProgress = false
+    @State var isRuntimeModeTestInProgress = false
     
     @State var errorShow = false
     @State var errorInfo = ""
@@ -174,7 +174,7 @@ struct LCJITLessDiagnoseView : View {
             Form {
                 Section {
                     HStack {
-                        Text("lc.jitlessDiag.bundleId".loc)
+                        Text("lc.runtimeModeDiag.bundleId".loc)
                         Spacer()
                         Text(Bundle.main.bundleIdentifier ?? "lc.common.unknown".loc)
                             .foregroundStyle(.gray)
@@ -182,19 +182,19 @@ struct LCJITLessDiagnoseView : View {
                     }
 
                     HStack {
-                        Text("lc.jitlessDiag.appGroupId".loc)
+                        Text("lc.runtimeModeDiag.appGroupId".loc)
                         Spacer()
                         Text(appGroupId)
                             .foregroundStyle(appGroupId == "Unknown" ? .red : .green)
                     }
                     HStack {
-                        Text("lc.jitlessDiag.appGroupAccessible".loc)
+                        Text("lc.runtimeModeDiag.appGroupAccessible".loc)
                         Spacer()
                         Text(appGroupAccessible ? "lc.common.yes".loc : "lc.common.no".loc)
                             .foregroundStyle(appGroupAccessible ? .green : .red)
                     }
                     HStack {
-                        Text("lc.jitlessDiag.store".loc)
+                        Text("lc.runtimeModeDiag.store".loc)
                         Spacer()
                         if store == .AltStore {
                             Text("AltStore")
@@ -220,21 +220,21 @@ struct LCJITLessDiagnoseView : View {
                     
                 Section() {
                     HStack {
-                        Text("lc.jitlessDiag.certDataFound".loc)
+                        Text("lc.runtimeModeDiag.certDataFound".loc)
                         Spacer()
                         Text(certificateDataFound ? "lc.common.yes".loc : "lc.common.no".loc)
                             .foregroundStyle(certificateDataFound ? .green : .red)
                         
                     }
                     HStack {
-                        Text("lc.jitlessDiag.certPassFound".loc)
+                        Text("lc.runtimeModeDiag.certPassFound".loc)
                         Spacer()
                         Text(certificatePasswordFound ? "lc.common.yes".loc : "lc.common.no".loc)
                             .foregroundStyle(certificatePasswordFound ? .green : .red)
                     }
                     
                     HStack {
-                        Text("lc.jitlessDiag.certLastUpdate".loc)
+                        Text("lc.runtimeModeDiag.certLastUpdate".loc)
                         Spacer()
                         if let certLastUpdateDateStr {
                             Text(certLastUpdateDateStr)
@@ -247,7 +247,7 @@ struct LCJITLessDiagnoseView : View {
                     }
                     if certificateDataFound && certTeamId != nil && certTeamId != expectedTeamId {
                         HStack {
-                            Text("lc.jitlessDiag.expectedTeamId".loc)
+                            Text("lc.runtimeModeDiag.expectedTeamId".loc)
                             Spacer()
                             Text(expectedTeamId ?? "lc.common.unknown".loc)
                                 .foregroundStyle(.gray)
@@ -255,19 +255,19 @@ struct LCJITLessDiagnoseView : View {
                     }
                     if certificateDataFound {
                         HStack {
-                            Text("lc.jitlessDiag.certTeamId".loc)
+                            Text("lc.runtimeModeDiag.certTeamId".loc)
                             Spacer()
                             Text(certTeamId ?? "lc.common.unknown".loc)
                                 .foregroundStyle(certTeamId != nil && certTeamId == expectedTeamId ? .green : .red)
                         }
                         HStack {
-                            Text("lc.jitlessDiag.certificateStatus".loc)
+                            Text("lc.runtimeModeDiag.certificateStatus".loc)
                             Spacer()
-                            Text(certificateStatus == -1 ? "lc.jitlessDiag.checking".loc : getStatusText(status: certificateStatus))
+                            Text(certificateStatus == -1 ? "lc.runtimeModeDiag.checking".loc : getStatusText(status: certificateStatus))
                                 .foregroundStyle(certificateStatus == 0 ? .green : .red)
                         }
                         HStack {
-                            Text("lc.jitlessDiag.certificateValidateUntil".loc)
+                            Text("lc.runtimeModeDiag.certificateValidateUntil".loc)
                             Spacer()
                             Text(certificateValidateUntil != nil ? certificateValidateUntil! : "lc.common.unknown".loc)
                                 .foregroundStyle(certificateStatus == 0 ? .green : .red)
@@ -278,24 +278,24 @@ struct LCJITLessDiagnoseView : View {
                                 
                 Section {
                     Button {
-                        testJITLessMode()
+                        testRuntimeModeMode()
                     } label: {
-                        Text("lc.settings.testJitLess".loc)
+                        Text("lc.settings.testRuntimeMode".loc)
                     }
-                    .disabled(isJITLessTestInProgress)
+                    .disabled(isRuntimeModeTestInProgress)
                     
                     Button {
                         getHelp()
                     } label: {
                         // we apply a super cool rainbow effect so people will never miss this button
-                        Text("lc.jitlessDiag.getHelp".loc)
+                        Text("lc.runtimeModeDiag.getHelp".loc)
                             .bold()
                             .rainbow()
                     }
                 }
 
             }
-            .navigationTitle("lc.settings.jitlessDiagnose".loc)
+            .navigationTitle("lc.settings.runtimeModeDiagnose".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -351,29 +351,29 @@ struct LCJITLessDiagnoseView : View {
         loaded = true
     }
     
-    func testJITLessMode() {
+    func testRuntimeModeMode() {
         if !certificateDataFound {
             errorInfo = "lc.settings.error.certNotImported".loc
             errorShow = true
             return;
         }
 
-        isJITLessTestInProgress = true
-        LCUtils.validateJITLessSetup { success, error in
+        isRuntimeModeTestInProgress = true
+        LCUtils.validateRuntimeModeSetup { success, error in
             if success {
-                successInfo = "lc.jitlessSetup.success".loc
+                successInfo = "lc.runtimeModeSetup.success".loc
                 successShow = true
             } else {
-                errorInfo = "lc.jitlessSetup.error.testLibLoadFailed %@ %@ %@".localizeWithFormat(storeName, storeName, storeName) + "\n" + (error?.localizedDescription ?? "")
+                errorInfo = "lc.runtimeModeSetup.error.testLibLoadFailed %@ %@ %@".localizeWithFormat(storeName, storeName, storeName) + "\n" + (error?.localizedDescription ?? "")
                 errorShow = true
             }
-            isJITLessTestInProgress = false
+            isRuntimeModeTestInProgress = false
         }
     
     }
     
     func getHelp() {
-        UIApplication.shared.open(URL(string: "https://markdownreader.github.io/docs/faq/jit-less-mode-setup")!)
+        UIApplication.shared.open(URL(string: "https://markdownreader.github.io/docs/faq/runtime-mode-mode-setup")!)
     }
     
     func validateCertificate() {
@@ -402,9 +402,9 @@ struct LCJITLessDiagnoseView : View {
     func getStatusText(status: Int) -> String {
         switch status {
         case 0:
-            return "lc.jitlessDiag.certificateValid".loc
+            return "lc.runtimeModeDiag.certificateValid".loc
         case 1:
-            return "lc.jitlessDiag.certificateRevoked".loc
+            return "lc.runtimeModeDiag.certificateRevoked".loc
         default:
             return "lc.common.unknown".loc
         }

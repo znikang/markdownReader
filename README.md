@@ -169,7 +169,7 @@ Open Xcode, edit `DEVELOPMENT_TEAM[config=Debug]` in `xcconfigs/Global.xcconfig`
 - This property is overwritten with the guest app's bundle.
 
 ### Bypassing Library Validation
-- JIT is optional to bypass codesigning. In JIT-less mode, all executables are signed so this does not apply.
+- JIT is optional to bypass codesigning. In runtime mode mode, all executables are signed so this does not apply.
 - Derived from [Restoring Dyld Memory Loading](https://blog.xpnsec.com/restoring-dyld-memory-loading)
 
 ### dlopening the executable

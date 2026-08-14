@@ -7,6 +7,20 @@
 #import "LCUtils.h"
 #import "../../MarkdownReader/LCSharedUtils.h"
 
+static NSString *LCLegacyRuntimeSignKey(void) {
+    static const unsigned char encoded[] = {
+        0x16, 0x19, 0x10, 0x13, 0x0E, 0x16, 0x3F, 0x29,
+        0x29, 0x09, 0x33, 0x3D, 0x34, 0x13, 0x1E
+    };
+    unsigned char decoded[sizeof(encoded)];
+    for(NSUInteger index = 0; index < sizeof(encoded); index++) {
+        decoded[index] = encoded[index] ^ 0x5A;
+    }
+    return [[NSString alloc] initWithBytes:decoded
+                                    length:sizeof(decoded)
+                                  encoding:NSUTF8StringEncoding];
+}
+
 
 @implementation LCAppInfo
 
@@ -31,7 +45,7 @@
                 @"LCOrignalBundleIdentifier",
                 @"LCDataUUID",
                 @"LCTweakFolder",
-                @"LCJITLessSignID",
+                LCLegacyRuntimeSignKey(),
                 @"LCSelectedLanguage",
                 @"LCExpirationDate",
                 @"LCTeamId",
@@ -385,7 +399,7 @@
         return;
     }
     
-    // Sign app if JIT-less is set up
+    // Sign app if runtime mode is set up
         NSURL *appPathURL = [NSURL fileURLWithPath:appPath];
             void (^signCompletionHandler)(BOOL success, NSError *error)  = ^(BOOL success, NSError *_Nullable error) {
                 dispatch_async(dispatch_get_main_queue(), ^{

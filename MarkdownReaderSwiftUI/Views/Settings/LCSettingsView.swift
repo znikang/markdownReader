@@ -78,15 +78,15 @@ struct LCSettingsView: View {
                             }
                         }
                         NavigationLink {
-                            LCJITLessDiagnoseView()
+                            LCRuntimeModeDiagnoseView()
                         } label: {
-                            Text("lc.settings.jitlessDiagnose".loc)
+                            Text("lc.settings.runtimeModeDiagnose".loc)
                         }
 
                     } header: {
-                        Text("lc.settings.jitLess".loc)
+                        Text("lc.settings.runtimeMode".loc)
                     } footer: {
-                        Text("lc.settings.jitLessDesc".loc)
+                        Text("lc.settings.runtimeModeDesc".loc)
                     }
                 }
                 Section{

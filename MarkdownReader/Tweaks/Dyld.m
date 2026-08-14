@@ -392,7 +392,7 @@ void DyldHooksInit(bool hideMarkdownReader, bool hookDlopen, uint32_t spoofSDKVe
     
     hookedDlopen = hookDlopen;
     if(hookDlopen) {
-        litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, dlopen, jitless_hook_dlopen, nil);
+        litehook_rebind_symbol(LITEHOOK_REBIND_GLOBAL, dlopen, runtimeMode_hook_dlopen, nil);
     }
     
 #if TARGET_OS_MACCATALYST || TARGET_OS_SIMULATOR
@@ -534,7 +534,7 @@ void *dlopen_nolock(const char *path, int mode) {
     
     void *result;
     if(hookedDlopen) {
-        result = jitless_hook_dlopen(path, mode);
+        result = runtimeMode_hook_dlopen(path, mode);
     } else {
         result = dlopen(path, mode);
     }
@@ -572,7 +572,7 @@ void *exception_handler(void *unused) {
     abort();
 }
 
-void *jitless_hook_dlopen(const char *path, int mode) {
+void *runtimeMode_hook_dlopen(const char *path, int mode) {
     searchDyldFunctions();
     if (!excPort) {
         ensureBreakpointExceptionHandler();
@@ -615,7 +615,7 @@ void *jitless_hook_dlopen(const char *path, int mode) {
     return result;
 }
 
-void* jitless_hook_mmap(void *addr, size_t len, int prot, int flags, int fd, off_t offset) {
+void* runtimeMode_hook_mmap(void *addr, size_t len, int prot, int flags, int fd, off_t offset) {
     void *map = __mmap(addr, len, prot, flags, fd, offset);
     // only handle mapping __TEXT segment from fd outside of permitted path
     if (map != MAP_FAILED || !(prot & PROT_EXEC) || fd < 0) return map;
@@ -710,7 +710,7 @@ kern_return_t catch_mach_exception_raise_state( mach_port_t exception_port, exce
     if(pc == (uint64_t)orig_dyld_mmap) {
         *new = *old;
         *new_stateCnt = old_stateCnt;
-        arm_thread_state64_set_pc_fptr(*new, jitless_hook_mmap);
+        arm_thread_state64_set_pc_fptr(*new, runtimeMode_hook_mmap);
         return KERN_SUCCESS;
     } else if (pc == (uint64_t)machOChainedFixupsValidLinkedit) {
         *new = *old;

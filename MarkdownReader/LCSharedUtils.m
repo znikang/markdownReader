@@ -313,7 +313,7 @@ NSString* FBSOpenApplicationOptionKeyPayloadURL = @"__PayloadURL";
     
     // something went wrong with app group
     if(!appGroupFolder && sharedDataFoldersToMove.count > 0) {
-        [lcUserDefaults setObject:@"MarkdownReader was unable to move the data of shared app back because MarkdownReader cannot access app group. Please check JITLess diagnose page in MarkdownReader settings for more information." forKey:@"error"];
+        [lcUserDefaults setObject:@"MarkdownReader was unable to move the data of shared app back because MarkdownReader cannot access app group. Please check RuntimeMode diagnose page in MarkdownReader settings for more information." forKey:@"error"];
         return;
     }
     

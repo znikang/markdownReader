@@ -7216,19 +7216,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versuchen Sie erneut zu signieren, wenn diese App mit der Fehlermeldung \"Ungültige Signatur\" nicht gestartet werden konnte. Wenn es immer noch nicht funktioniert, erneuern Sie das JIT-Less-Zertifikat."
+            "value" : "Versuchen Sie erneut zu signieren, wenn diese App mit der Fehlermeldung \"Ungültige Signatur\" nicht gestartet werden konnte. Wenn es immer noch nicht funktioniert, erneuern Sie das Runtime Mode-Zertifikat."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Try to sign again if this app failed to launch with error like 'Invalid Signature'. If this still doesn't work, renew JIT-Less certificate."
+            "value" : "Try to sign again if this app failed to launch with error like 'Invalid Signature'. If this still doesn't work, renew Runtime Mode certificate."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intenta firmar de nuevo si esta app falla al iniciarse con un error como 'Firma no válida'. Si esto sigue sin funcionar, renueva el certificado JIT-Less."
+            "value" : "Intenta firmar de nuevo si esta app falla al iniciarse con un error como 'Firma no válida'. Si esto sigue sin funcionar, renueva el certificado Runtime Mode."
           }
         },
         "fr" : {
@@ -7240,7 +7240,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se l'app non si avvia e mostra l'errore \"Invalid Signature\" prova ad accedere nuovamente. Se continua a non funzionare, rinnova il certificato JIT-Less."
+            "value" : "Se l'app non si avvia e mostra l'errore \"Invalid Signature\" prova ad accedere nuovamente. Se continua a non funzionare, rinnova il certificato Runtime Mode."
           }
         },
         "ja" : {
@@ -7252,43 +7252,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "'Invalid Signature' 오류가 뜰 경우 이 기능을 사용해주세요. 해결이 안 될 경우 JIT-Less 인증서를 재설치해주세요."
+            "value" : "'Invalid Signature' 오류가 뜰 경우 이 기능을 사용해주세요. 해결이 안 될 경우 Runtime Mode 인증서를 재설치해주세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spróbuj podpisać ponownie, jeśli ta aplikacja się nie otworzyła i zwróciła błąd taki jak \"Nieprawidłowy Podpis\". Jeżeli nadal nie działa, odnów Certyfikat JIT-Less."
+            "value" : "Spróbuj podpisać ponownie, jeśli ta aplikacja się nie otworzyła i zwróciła błąd taki jak \"Nieprawidłowy Podpis\". Jeżeli nadal nie działa, odnów Certyfikat Runtime Mode."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tente assinar o aplicativo novamente se ele falhar para iniciar com um erro como \"Assinatura Inválida\". Se o erro permanecer, renove o Certificado JIT-Less."
+            "value" : "Tente assinar o aplicativo novamente se ele falhar para iniciar com um erro como \"Assinatura Inválida\". Se o erro permanecer, renove o Certificado Runtime Mode."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Попробуйте подписать заново, если это приложение не сможет запуститься с ошибкой о неправильной подписи. Если это не поможет, обновите сертификат режима JIT-less."
+            "value" : "Попробуйте подписать заново, если это приложение не сможет запуститься с ошибкой о неправильной подписи. Если это не поможет, обновите сертификат режима runtime mode."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Försök att signera om appen misslyckades med att starta med fel som \"Ogiltig signatur\". Om detta fortfarande inte fungerar, förnya JIT-Less certifikat."
+            "value" : "Försök att signera om appen misslyckades med att starta med fel som \"Ogiltig signatur\". Om detta fortfarande inte fungerar, förnya Runtime Mode certifikat."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu uygulama ‘Geçersiz İmza’ gibi bir hata ile başlatılamadıysa, tekrar imzalamayı deneyin. Eğer bu da işe yaramazsa, JIT-Less sertifikasını yenileyin."
+            "value" : "Bu uygulama ‘Geçersiz İmza’ gibi bir hata ile başlatılamadıysa, tekrar imzalamayı deneyin. Eğer bu da işe yaramazsa, Runtime Mode sertifikasını yenileyin."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cố gắng ký app lại nếu app không mở được do lỗi như 'Invalid Signature'. Nếu vẫn không được, hãy thử làm mới chứng chỉ JIT-less."
+            "value" : "Cố gắng ký app lại nếu app không mở được do lỗi như 'Invalid Signature'. Nếu vẫn không được, hãy thử làm mới chứng chỉ runtime mode."
           }
         },
         "zh-Hans" : {
@@ -7300,7 +7300,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果此應用程式無法啟動並出現「簽名無效」等錯誤，請再次嘗試簽名。 如果這仍然不起作用，請續訂JIT-Less證書。"
+            "value" : "如果此應用程式無法啟動並出現「簽名無效」等錯誤，請再次嘗試簽名。 如果這仍然不起作用，請續訂Runtime Mode證書。"
           }
         }
       }
@@ -16111,19 +16111,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richten Sie den JIT-freien-Modus in den Einstellungen ein, um MarkdownReader ohne JIT zu verwenden.\n\n**Prüfen Sie die JITless-Diagnose-Seite in den Einstellungen, wenn Sie Probleme mit der Aktivierung des JIT-Less-Modus haben.**\n\nDrücken Sie die Plus-Taste, um Apps zu installieren.\n\nDrücken Sie lange auf die App, um app-spezifische Einstellungen, Fehlerbehebungen und das Hinzufügen von Apps zum Homescreen zu erhalten."
+            "value" : "Richten Sie den JIT-freien-Modus in den Einstellungen ein, um MarkdownReader ohne JIT zu verwenden.\n\n**Prüfen Sie die RuntimeMode-Diagnose-Seite in den Einstellungen, wenn Sie Probleme mit der Aktivierung des Runtime Mode-Modus haben.**\n\nDrücken Sie die Plus-Taste, um Apps zu installieren.\n\nDrücken Sie lange auf die App, um app-spezifische Einstellungen, Fehlerbehebungen und das Hinzufügen von Apps zum Homescreen zu erhalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setup JITLess mode in settings to use MarkdownReader without JIT.\n\n**Check JITLess Diagnose page in settings if you have trouble enabling JITLess mode.**\n\nPress plus button to install apps.\n\nHolding app banner for app-specific settings, fixes and adding apps to home screen."
+            "value" : "Setup RuntimeMode mode in settings to use MarkdownReader without JIT.\n\n**Check RuntimeMode Diagnose page in settings if you have trouble enabling RuntimeMode mode.**\n\nPress plus button to install apps.\n\nHolding app banner for app-specific settings, fixes and adding apps to home screen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configura el modo JITLess en los ajustes para usar MarkdownReader sin JIT.\n\n**Consulta la página de diagnóstico JITLess en los ajustes si tienes problemas para activar el modo JITLess.**\n\nPulsa el botón más para instalar apps.\n\nMantén pulsado el banner de la app para acceder a los ajustes específicos, correcciones y añadirla a la pantalla de inicio."
+            "value" : "Configura el modo RuntimeMode en los ajustes para usar MarkdownReader sin JIT.\n\n**Consulta la página de diagnóstico RuntimeMode en los ajustes si tienes problemas para activar el modo RuntimeMode.**\n\nPulsa el botón más para instalar apps.\n\nMantén pulsado el banner de la app para acceder a los ajustes específicos, correcciones y añadirla a la pantalla de inicio."
           }
         },
         "fr" : {
@@ -16135,7 +16135,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposta la modalità JITLess nelle impostazioni per utilizzare MarkdownReader senza JIT.\n\n**Controlla la pagina JITLess Diagnose nelle impostazioni se hai problemi ad abilitare la modalità JITLess. *\n\nPremi il pulsante plus per installare le applicazioni.\n\nPremi a lungo l'app per le impostazioni, le correzioni e l'aggiunta di app alla schermata iniziale."
+            "value" : "Imposta la modalità RuntimeMode nelle impostazioni per utilizzare MarkdownReader senza JIT.\n\n**Controlla la pagina RuntimeMode Diagnose nelle impostazioni se hai problemi ad abilitare la modalità RuntimeMode. *\n\nPremi il pulsante plus per installare le applicazioni.\n\nPremi a lungo l'app per le impostazioni, le correzioni e l'aggiunta di app alla schermata iniziale."
           }
         },
         "ja" : {
@@ -16147,43 +16147,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT 없이 MarkdownReader를 사용하려면 JIT-Less 모드를 활성화하세요.\n\n**JIT-Less 모드 활성화 도중 문제가 있을 경우 JIT-Less 모드 진단을 활용해보세요.**\n\n앱을 설치하려면 +를 누르세요.\n\n앱을 홈 화면에 추가하거나, 앱 설정을 열고 싶으면 앱을 길게 누르세요."
+            "value" : "JIT 없이 MarkdownReader를 사용하려면 Runtime Mode 모드를 활성화하세요.\n\n**Runtime Mode 모드 활성화 도중 문제가 있을 경우 Runtime Mode 모드 진단을 활용해보세요.**\n\n앱을 설치하려면 +를 누르세요.\n\n앱을 홈 화면에 추가하거나, 앱 설정을 열고 싶으면 앱을 길게 누르세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustaw tryb JIT-Less w ustawieniach aby używać MarkdownReader bez JIT/\n\n**Sprawdź stronę Diagnozy JIT-Less jeśli masz problemy włączając tą funkcje.**\n\nNaciśnij + aby instalować aplikacje\n\nPrzytrzymując baner aplikacji, będzie dostępne menu z ustawieniami dotyczącej aplikacji oraz dodawanie aplikacji do ekranu początkowego."
+            "value" : "Ustaw tryb Runtime Mode w ustawieniach aby używać MarkdownReader bez JIT/\n\n**Sprawdź stronę Diagnozy Runtime Mode jeśli masz problemy włączając tą funkcje.**\n\nNaciśnij + aby instalować aplikacje\n\nPrzytrzymując baner aplikacji, będzie dostępne menu z ustawieniami dotyczącej aplikacji oraz dodawanie aplikacji do ekranu początkowego."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configure o modo JIT-Less (requer SideStore/AltStore) nas configurações para usar o MarkdownReader.\n\n**Verifique a página de diagnóstico do modo JIT-Less nas configurações se você encontrar problemas ativando-o.**\n\nPressione o sinal de '+' para adicionar e instalar aplicativos.\n\nPressione e segure o aplicativo para alterar sua configuração, corrigir erros e adicionar aplicativos à tela de início."
+            "value" : "Configure o modo Runtime Mode (requer SideStore/AltStore) nas configurações para usar o MarkdownReader.\n\n**Verifique a página de diagnóstico do modo Runtime Mode nas configurações se você encontrar problemas ativando-o.**\n\nPressione o sinal de '+' para adicionar e instalar aplicativos.\n\nPressione e segure o aplicativo para alterar sua configuração, corrigir erros e adicionar aplicativos à tela de início."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Если вы собираетесь использовать MarkdownReader без JIT, установите режим JIT-less в настройках.\n\n**Воспользуйтесь диагностикой режима JIT-less в настройках, если вы сталкиваетесь с проблемами.**\n\nНажмите на кнопку '+', чтобы установить приложение.\n\nНажмите и удерживайте приложение для настроек и исправлений, связанных с ним, а также чтобы добавить его на домашний экран."
+            "value" : "Если вы собираетесь использовать MarkdownReader без JIT, установите режим runtime mode в настройках.\n\n**Воспользуйтесь диагностикой режима runtime mode в настройках, если вы сталкиваетесь с проблемами.**\n\nНажмите на кнопку '+', чтобы установить приложение.\n\nНажмите и удерживайте приложение для настроек и исправлений, связанных с ним, а также чтобы добавить его на домашний экран."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konfigurera JITLess i inställningar för att använda MarkdownReader utan JIT.\n\n**Kontrollera JITLess diagnostisera sidan i inställningar om du har problem med att aktivera JITLess läge. **\n\nTryck på plusknappen för att installera appar.\n\nTryck länge på appen för appspecifika inställningar, fixar och lägger till appar på startskärmen."
+            "value" : "Konfigurera RuntimeMode i inställningar för att använda MarkdownReader utan JIT.\n\n**Kontrollera RuntimeMode diagnostisera sidan i inställningar om du har problem med att aktivera RuntimeMode läge. **\n\nTryck på plusknappen för att installera appar.\n\nTryck länge på appen för appspecifika inställningar, fixar och lägger till appar på startskärmen."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT olmadan MarkdownReader'ı kullanmak için ayarlarda JITLess modunu etkinleştirin.\n\n**JITLess modunu etkinleştirirken sorun yaşıyorsanız, ayarlardaki JITLess Teşhis sayfasını kontrol edin.**\n\nUygulamaları yüklemek için artı düğmesine basın.\n\nUygulamaya özgü ayarlar, düzeltmeler ve uygulamaları ana ekrana eklemek için uygulamaya uzun basın."
+            "value" : "JIT olmadan MarkdownReader'ı kullanmak için ayarlarda RuntimeMode modunu etkinleştirin.\n\n**RuntimeMode modunu etkinleştirirken sorun yaşıyorsanız, ayarlardaki RuntimeMode Teşhis sayfasını kontrol edin.**\n\nUygulamaları yüklemek için artı düğmesine basın.\n\nUygulamaya özgü ayarlar, düzeltmeler ve uygulamaları ana ekrana eklemek için uygulamaya uzun basın."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thiết lập chế độ JITLess trong cài đặt để dùng MarkdownReader không JIT.\n\n**Kiểm tra trang Chuẩn đoán JITLess trong cài đặt nếu bạn gặp vấn đề khi dùng chế độ này.**\n\nNhấn vào dấu cộng để cài thêm app.\n\nNhấn giữ app để mở cài đặt của app, các sửa lỗi và thêm app vào màn hình chính."
+            "value" : "Thiết lập chế độ RuntimeMode trong cài đặt để dùng MarkdownReader không JIT.\n\n**Kiểm tra trang Chuẩn đoán RuntimeMode trong cài đặt nếu bạn gặp vấn đề khi dùng chế độ này.**\n\nNhấn vào dấu cộng để cài thêm app.\n\nNhấn giữ app để mở cài đặt của app, các sửa lỗi và thêm app vào màn hình chính."
           }
         },
         "zh-Hans" : {
@@ -16503,7 +16503,7 @@
         }
       }
     },
-    "lc.jitlessDiag.appGroupAccessible" : {
+    "lc.runtimeModeDiag.appGroupAccessible" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -16604,7 +16604,7 @@
         }
       }
     },
-    "lc.jitlessDiag.appGroupId" : {
+    "lc.runtimeModeDiag.appGroupId" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -16705,7 +16705,7 @@
         }
       }
     },
-    "lc.jitlessDiag.bundleId" : {
+    "lc.runtimeModeDiag.bundleId" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -16806,7 +16806,7 @@
         }
       }
     },
-    "lc.jitlessDiag.bundleIdExpected" : {
+    "lc.runtimeModeDiag.bundleIdExpected" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -16907,7 +16907,7 @@
         }
       }
     },
-    "lc.jitlessDiag.certDataFound" : {
+    "lc.runtimeModeDiag.certDataFound" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -17008,7 +17008,7 @@
         }
       }
     },
-    "lc.jitlessDiag.certificateRevoked" : {
+    "lc.runtimeModeDiag.certificateRevoked" : {
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {
@@ -17109,7 +17109,7 @@
         }
       }
     },
-    "lc.jitlessDiag.certificateStatus" : {
+    "lc.runtimeModeDiag.certificateStatus" : {
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {
@@ -17210,7 +17210,7 @@
         }
       }
     },
-    "lc.jitlessDiag.certificateValid" : {
+    "lc.runtimeModeDiag.certificateValid" : {
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {
@@ -17311,8 +17311,8 @@
         }
       }
     },
-    "lc.jitlessDiag.certificateValidateUntil" : {
-      "comment" : "lc.jitlessDiag.certificateValidateUntil",
+    "lc.runtimeModeDiag.certificateValidateUntil" : {
+      "comment" : "lc.runtimeModeDiag.certificateValidateUntil",
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {
@@ -17413,7 +17413,7 @@
         }
       }
     },
-    "lc.jitlessDiag.certLastUpdate" : {
+    "lc.runtimeModeDiag.certLastUpdate" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -17514,7 +17514,7 @@
         }
       }
     },
-    "lc.jitlessDiag.certPassFound" : {
+    "lc.runtimeModeDiag.certPassFound" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -17615,7 +17615,7 @@
         }
       }
     },
-    "lc.jitlessDiag.certTeamId" : {
+    "lc.runtimeModeDiag.certTeamId" : {
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {
@@ -17692,7 +17692,7 @@
         }
       }
     },
-    "lc.jitlessDiag.checking" : {
+    "lc.runtimeModeDiag.checking" : {
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {
@@ -17793,7 +17793,7 @@
         }
       }
     },
-    "lc.jitlessDiag.expectedTeamId" : {
+    "lc.runtimeModeDiag.expectedTeamId" : {
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {
@@ -17870,7 +17870,7 @@
         }
       }
     },
-    "lc.jitlessDiag.getHelp" : {
+    "lc.runtimeModeDiag.getHelp" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -17971,7 +17971,7 @@
         }
       }
     },
-    "lc.jitlessDiag.store" : {
+    "lc.runtimeModeDiag.store" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -18072,7 +18072,7 @@
         }
       }
     },
-    "lc.jitlessDiag.teamId" : {
+    "lc.runtimeModeDiag.teamId" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -18173,7 +18173,7 @@
         }
       }
     },
-    "lc.jitlessSetup.error.testLibLoadFailed %@ %@ %@" : {
+    "lc.runtimeModeSetup.error.testLibLoadFailed %@ %@ %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -18238,7 +18238,7 @@
         }
       }
     },
-    "lc.jitlessSetup.success" : {
+    "lc.runtimeModeSetup.success" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -18250,19 +18250,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less-Modus-Test bestanden"
+            "value" : "Runtime Mode-Modus-Test bestanden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less Mode Test Passed"
+            "value" : "Runtime Mode Mode Test Passed"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prueba del modo JIT-Less superada"
+            "value" : "Prueba del modo Runtime Mode superada"
           }
         },
         "fr" : {
@@ -18274,7 +18274,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test Modalità JIT-Less Passato"
+            "value" : "Test Modalità Runtime Mode Passato"
           }
         },
         "ja" : {
@@ -18286,43 +18286,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less 모드 테스트를 통과하였습니다."
+            "value" : "Runtime Mode 모드 테스트를 통과하였습니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test Trybu JIT-Less zakończony z powodzeniem"
+            "value" : "Test Trybu Runtime Mode zakończony z powodzeniem"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teste para o JIT-Less Aprovado"
+            "value" : "Teste para o Runtime Mode Aprovado"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тест режима JIT-Less пройден"
+            "value" : "Тест режима Runtime Mode пройден"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less Mode Test lyckades"
+            "value" : "Runtime Mode Mode Test lyckades"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less Modu Testi Geçildi"
+            "value" : "Runtime Mode Modu Testi Geçildi"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã đạt Kiểm thử Chế độ JIT-Less"
+            "value" : "Đã đạt Kiểm thử Chế độ Runtime Mode"
           }
         },
         "zh-Hans" : {
@@ -21653,19 +21653,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie müssen das ADP-Zertifikat importieren, bevor Sie den JIT-Less-Modus testen."
+            "value" : "Sie müssen das ADP-Zertifikat importieren, bevor Sie den Runtime Mode-Modus testen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You must import ADP certificate before testing JIT-Less mode."
+            "value" : "You must import ADP certificate before testing Runtime Mode mode."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debes importar el certificado ADP antes de probar el modo JIT-Less."
+            "value" : "Debes importar el certificado ADP antes de probar el modo Runtime Mode."
           }
         },
         "fr" : {
@@ -21677,7 +21677,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devi importare il certificato ADP prima di testare la modalità JIT-Less."
+            "value" : "Devi importare il certificato ADP prima di testare la modalità Runtime Mode."
           }
         },
         "ja" : {
@@ -21689,43 +21689,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less 모드를 테스트하려면 ADP 인증서가 필요합니다."
+            "value" : "Runtime Mode 모드를 테스트하려면 ADP 인증서가 필요합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Musisz zaimportować certyfikat ADP przed testowaniem trybu JIT-Less."
+            "value" : "Musisz zaimportować certyfikat ADP przed testowaniem trybu Runtime Mode."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você deve importar certificado ADP antes de testar o modo JIT-Less."
+            "value" : "Você deve importar certificado ADP antes de testar o modo Runtime Mode."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы должны импортировать сертификат, прежде чем вы проверите режим JIT-less."
+            "value" : "Вы должны импортировать сертификат, прежде чем вы проверите режим runtime mode."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du måste importera ADP-certifikat innan du testar JIT-Less läge."
+            "value" : "Du måste importera ADP-certifikat innan du testar Runtime Mode läge."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less modu test etmeden önce ADP sertifikasını içe aktarmalısınız."
+            "value" : "Runtime Mode modu test etmeden önce ADP sertifikasını içe aktarmalısınız."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bạn phải nhập chứng chỉ ADP trước khi thử chế độ JIT-Less."
+            "value" : "Bạn phải nhập chứng chỉ ADP trước khi thử chế độ Runtime Mode."
           }
         },
         "zh-Hans" : {
@@ -22402,19 +22402,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn Sie den JITLess-Modus ohne AltStore/SideStore nutzen möchten, müssen Sie das Zertifikat importieren, mit dem MarkdownReader signiert wurde. Fortfahren?"
+            "value" : "Wenn Sie den RuntimeMode-Modus ohne AltStore/SideStore nutzen möchten, müssen Sie das Zertifikat importieren, mit dem MarkdownReader signiert wurde. Fortfahren?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To use JITLess mode without AltStore/SideStore, you have to import the certificate used to sign MarkdownReader. Continue?"
+            "value" : "To use RuntimeMode mode without AltStore/SideStore, you have to import the certificate used to sign MarkdownReader. Continue?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para usar el modo JITLess sin AltStore/SideStore, debes importar el certificado usado para firmar MarkdownReader. ¿Continuar?"
+            "value" : "Para usar el modo RuntimeMode sin AltStore/SideStore, debes importar el certificado usado para firmar MarkdownReader. ¿Continuar?"
           }
         },
         "fr" : {
@@ -22426,7 +22426,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per utilizzare la modalità JITLess senza AltStore/SideStore, devi importare il certificato utilizzato per firmare MarkdownReader. Vuoi Continuare?"
+            "value" : "Per utilizzare la modalità RuntimeMode senza AltStore/SideStore, devi importare il certificato utilizzato per firmare MarkdownReader. Vuoi Continuare?"
           }
         },
         "ja" : {
@@ -22438,43 +22438,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AltStore, SideStore 없이 JIT-Less 모드를 사용하려면, MarkdownReader를 설치할 때 사용한 동일한 인증서가 필요합니다."
+            "value" : "AltStore, SideStore 없이 Runtime Mode 모드를 사용하려면, MarkdownReader를 설치할 때 사용한 동일한 인증서가 필요합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby używać trybu JIT-Less bez AltStore czy SideStore, trzeba zaimportować certyfikat użyty do podpisania MarkdownReader. Czy chcesz kontynuować?"
+            "value" : "Aby używać trybu Runtime Mode bez AltStore czy SideStore, trzeba zaimportować certyfikat użyty do podpisania MarkdownReader. Czy chcesz kontynuować?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para usar o modo JIT-Less sem a AltStore/SideStore, você deve importar, especificamente, o certificado usado para assinar o MarkdownReader. Deseja continuar?"
+            "value" : "Para usar o modo Runtime Mode sem a AltStore/SideStore, você deve importar, especificamente, o certificado usado para assinar o MarkdownReader. Deseja continuar?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы включить режим JIT-less без AltStore/SideStore, вам потребуется указать сертификат, которым вы подписали MarkdownReader. Продолжить?"
+            "value" : "Чтобы включить режим runtime mode без AltStore/SideStore, вам потребуется указать сертификат, которым вы подписали MarkdownReader. Продолжить?"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För att använda JITLess utan AltStore/SideStore måste du importera certifikatet som används för att signera MarkdownReader. Vill du fortsätta?"
+            "value" : "För att använda RuntimeMode utan AltStore/SideStore måste du importera certifikatet som används för att signera MarkdownReader. Vill du fortsätta?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AltStore/SideStore olmadan JITLess modunu kullanmak için, MarkdownReader'ı imzalamak için kullanılan sertifikayı içe aktarmanız gerekir. Devam etmek istiyor musunuz?"
+            "value" : "AltStore/SideStore olmadan RuntimeMode modunu kullanmak için, MarkdownReader'ı imzalamak için kullanılan sertifikayı içe aktarmanız gerekir. Devam etmek istiyor musunuz?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Để dùng chức năng JITLess không cần AltStore/SideStore, bạn phải nhập chứng chỉ được dùng để ký MarkdownReader. Tiếp tục?"
+            "value" : "Để dùng chức năng RuntimeMode không cần AltStore/SideStore, bạn phải nhập chứng chỉ được dùng để ký MarkdownReader. Tiếp tục?"
           }
         },
         "zh-Hans" : {
@@ -23322,7 +23322,7 @@
         }
       }
     },
-    "lc.settings.jitLess" : {
+    "lc.settings.runtimeMode" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -23334,19 +23334,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less"
+            "value" : "Runtime Mode"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less"
+            "value" : "Runtime Mode"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less"
+            "value" : "Runtime Mode"
           }
         },
         "fr" : {
@@ -23358,7 +23358,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less"
+            "value" : "Runtime Mode"
           }
         },
         "ja" : {
@@ -23370,43 +23370,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less"
+            "value" : "Runtime Mode"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less"
+            "value" : "Runtime Mode"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less"
+            "value" : "Runtime Mode"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-less"
+            "value" : "runtime mode"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less"
+            "value" : "Runtime Mode"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less"
+            "value" : "Runtime Mode"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less"
+            "value" : "Runtime Mode"
           }
         },
         "zh-Hans" : {
@@ -23423,7 +23423,7 @@
         }
       }
     },
-    "lc.settings.jitLessDesc" : {
+    "lc.settings.runtimeModeDesc" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -23435,19 +23435,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit JIT-less können Sie MarkdownReader verwenden, ohne JIT aktivieren zu müssen."
+            "value" : "Mit runtime mode können Sie MarkdownReader verwenden, ohne JIT aktivieren zu müssen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-less allows you to use MarkdownReader without having to enable JIT."
+            "value" : "runtime mode allows you to use MarkdownReader without having to enable JIT."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less te permite usar MarkdownReader sin necesidad de activar JIT."
+            "value" : "Runtime Mode te permite usar MarkdownReader sin necesidad de activar JIT."
           }
         },
         "fr" : {
@@ -23459,7 +23459,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-less ti permette di usare MarkdownReader senza dover abilitare JIT."
+            "value" : "runtime mode ti permette di usare MarkdownReader senza dover abilitare JIT."
           }
         },
         "ja" : {
@@ -23471,43 +23471,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MarkdownReader를 사용하려면 JIT가 필요합니다. JIT 없이 사용하려면 JIT-Less을 활성화하세요."
+            "value" : "MarkdownReader를 사용하려면 JIT가 필요합니다. JIT 없이 사용하려면 Runtime Mode을 활성화하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tryb JIT-Less pozwala Ci używać MarkdownReader bez włączenia JIT."
+            "value" : "Tryb Runtime Mode pozwala Ci używać MarkdownReader bez włączenia JIT."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O modo JIT-Less permite que MarkdownReader seja usado sem a necessidade do JIT. "
+            "value" : "O modo Runtime Mode permite que MarkdownReader seja usado sem a necessidade do JIT. "
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Режим JIT-less позволяет вам использовать MarkdownReader без разрешения JIT."
+            "value" : "Режим runtime mode позволяет вам использовать MarkdownReader без разрешения JIT."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-less låter dig använda MarkdownReader utan att behöva aktivera JIT."
+            "value" : "runtime mode låter dig använda MarkdownReader utan att behöva aktivera JIT."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-less, JIT'yi etkinleştirmenize gerek kalmadan MarkdownReader'ı kullanmanızı sağlar."
+            "value" : "runtime mode, JIT'yi etkinleştirmenize gerek kalmadan MarkdownReader'ı kullanmanızı sağlar."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-less cho phép bạn dùng MarkdownReader không cần JIT."
+            "value" : "runtime mode cho phép bạn dùng MarkdownReader không cần JIT."
           }
         },
         "zh-Hans" : {
@@ -23524,7 +23524,7 @@
         }
       }
     },
-    "lc.settings.jitlessDiagnose" : {
+    "lc.settings.runtimeModeDiagnose" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -23542,13 +23542,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less Mode Diagnose"
+            "value" : "Runtime Mode Mode Diagnose"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnóstico del modo JIT-Less"
+            "value" : "Diagnóstico del modo Runtime Mode"
           }
         },
         "fr" : {
@@ -23560,7 +23560,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnosi Modalità JIT-Less"
+            "value" : "Diagnosi Modalità Runtime Mode"
           }
         },
         "ja" : {
@@ -23572,25 +23572,25 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less 모드 진단"
+            "value" : "Runtime Mode 모드 진단"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnoza trybu JIT-Less"
+            "value" : "Diagnoza trybu Runtime Mode"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnóstico do Modo JIT-Less"
+            "value" : "Diagnóstico do Modo Runtime Mode"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Диагностика режима JIT-less"
+            "value" : "Диагностика режима runtime mode"
           }
         },
         "sv" : {
@@ -23602,13 +23602,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less Modu Teşhisi"
+            "value" : "Runtime Mode Modu Teşhisi"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chuẩn đoán JIT-less"
+            "value" : "Chuẩn đoán runtime mode"
           }
         },
         "zh-Hans" : {
@@ -27933,7 +27933,7 @@
         }
       }
     },
-    "lc.settings.testJitLess" : {
+    "lc.settings.testRuntimeMode" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -27951,7 +27951,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test JIT-Less Mode"
+            "value" : "Test Runtime Mode Mode"
           }
         },
         "es" : {
@@ -27969,7 +27969,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Testa Modalità Jit-Less"
+            "value" : "Testa Modalità Runtime Mode"
           }
         },
         "ja" : {
@@ -27981,43 +27981,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less 모드 테스트"
+            "value" : "Runtime Mode 모드 테스트"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Testuj tryb JIT-Less"
+            "value" : "Testuj tryb Runtime Mode"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Testar modo JIT-Less"
+            "value" : "Testar modo Runtime Mode"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проверка JIT-Less режима"
+            "value" : "Проверка Runtime Mode режима"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Testa JIT-Less läge"
+            "value" : "Testa Runtime Mode läge"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JIT-Less Modunu Test Et"
+            "value" : "Runtime Mode Modunu Test Et"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thử JIT-less"
+            "value" : "Thử runtime mode"
           }
         },
         "zh-Hans" : {
@@ -28402,19 +28402,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die App wurde mit dem neuesten Zertifikat signiert, aber ihre Code-Signatur ist ungültig. Bitte prüfen Sie die JIT-Less-Diagnoseseite und sehen Sie nach, ob es Probleme mit Ihrer JIT-Less-Konfiguration gibt."
+            "value" : "Die App wurde mit dem neuesten Zertifikat signiert, aber ihre Code-Signatur ist ungültig. Bitte prüfen Sie die Runtime Mode-Diagnoseseite und sehen Sie nach, ob es Probleme mit Ihrer Runtime Mode-Konfiguration gibt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app is signed with the latest certificate but its code signature is invalid. Please check JIT-Less Diagnose page and see if there are any issues with your JIT-Less setup."
+            "value" : "The app is signed with the latest certificate but its code signature is invalid. Please check Runtime Mode Diagnose page and see if there are any issues with your Runtime Mode setup."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La app está firmada con el certificado más reciente, pero su firma de código no es válida. Revisa la página de diagnóstico JIT-Less para ver si hay problemas con tu configuración JIT-Less."
+            "value" : "La app está firmada con el certificado más reciente, pero su firma de código no es válida. Revisa la página de diagnóstico Runtime Mode para ver si hay problemas con tu configuración Runtime Mode."
           }
         },
         "fr" : {
@@ -28426,7 +28426,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'applicazione è firmata con l'ultimo certificato, ma la firma del codice non è valida. Controlla la Diagnosi JIT-Less."
+            "value" : "L'applicazione è firmata con l'ultimo certificato, ma la firma del codice non è valida. Controlla la Diagnosi Runtime Mode."
           }
         },
         "ja" : {
@@ -28438,43 +28438,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "앱이 최신 인증서로 서명되었지만, 코드 서명이 유효하지 않습니다. JIT-Less 모드 진단을 통해서 JIT-Less 설정에 문제가 있는지 확인해주세요."
+            "value" : "앱이 최신 인증서로 서명되었지만, 코드 서명이 유효하지 않습니다. Runtime Mode 모드 진단을 통해서 Runtime Mode 설정에 문제가 있는지 확인해주세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplikacja jest podpisana najnowszym certyfikatem, jednak kod podpisujący jest nieprawidłowy. Sprawdź, czy są problemy z Twoją konfiguracją JIT-Less."
+            "value" : "Aplikacja jest podpisana najnowszym certyfikatem, jednak kod podpisujący jest nieprawidłowy. Sprawdź, czy są problemy z Twoją konfiguracją Runtime Mode."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O aplicativo está assinado com o certificado mais recente, mas a sua assinatura do código é inválido. Por favor, acesse a página do diagnóstico do modo JIT-Less e verifique se há algo de errado com a sua configuração."
+            "value" : "O aplicativo está assinado com o certificado mais recente, mas a sua assinatura do código é inválido. Por favor, acesse a página do diagnóstico do modo Runtime Mode e verifique se há algo de errado com a sua configuração."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это приложение подписано последним сертификатом, но его подпись кода неправильна. Откройте диагностику режима JIT-less для выяснения причины."
+            "value" : "Это приложение подписано последним сертификатом, но его подпись кода неправильна. Откройте диагностику режима runtime mode для выяснения причины."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appen är signerad med det senaste certifikatet men dess kodsignatur är ogiltig. Kolla gärna JIT-Less Diagnostisera sidan och se om det finns något med din JIT-Less inställning."
+            "value" : "Appen är signerad med det senaste certifikatet men dess kodsignatur är ogiltig. Kolla gärna Runtime Mode Diagnostisera sidan och se om det finns något med din Runtime Mode inställning."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uygulama en son sertifika ile imzalanmıştır ancak kod imzası geçersizdir. Lütfen JIT-Less Teşhis sayfasını kontrol edin ve JIT-Less kurulumunuzda bir sorun olup olmadığını kontrol edin."
+            "value" : "Uygulama en son sertifika ile imzalanmıştır ancak kod imzası geçersizdir. Lütfen Runtime Mode Teşhis sayfasını kontrol edin ve Runtime Mode kurulumunuzda bir sorun olup olmadığını kontrol edin."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App đã được ký với chứng chỉ mới nhất nhưng code signature không hợp lệ. Vui lòng kiểm tra trang Chuẩn đoán JIT-less xem nếu có vấn đề gì không."
+            "value" : "App đã được ký với chứng chỉ mới nhất nhưng code signature không hợp lệ. Vui lòng kiểm tra trang Chuẩn đoán runtime mode xem nếu có vấn đề gì không."
           }
         },
         "zh-Hans" : {
@@ -28503,19 +28503,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Signierzertifikat konnte nicht gefunden werden. Bitte prüfen Sie die JIT-Less-Diagnoseseite und sehen Sie nach, ob es Probleme mit Ihrer JIT-Less-Konfiguration gibt."
+            "value" : "Signierzertifikat konnte nicht gefunden werden. Bitte prüfen Sie die Runtime Mode-Diagnoseseite und sehen Sie nach, ob es Probleme mit Ihrer Runtime Mode-Konfiguration gibt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to find signing certificate. Please check JIT-Less Diagnose page and see if there are any issues with your JIT-Less setup."
+            "value" : "Failed to find signing certificate. Please check Runtime Mode Diagnose page and see if there are any issues with your Runtime Mode setup."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se encontró el certificado de firma. Revisa la página de diagnóstico JIT-Less para ver si hay problemas con tu configuración JIT-Less."
+            "value" : "No se encontró el certificado de firma. Revisa la página de diagnóstico Runtime Mode para ver si hay problemas con tu configuración Runtime Mode."
           }
         },
         "fr" : {
@@ -28527,7 +28527,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile trovare il certificato. Controlla la Diagnosi JIT-Less."
+            "value" : "Impossibile trovare il certificato. Controlla la Diagnosi Runtime Mode."
           }
         },
         "ja" : {
@@ -28539,43 +28539,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "인증서를 찾을 수 없습니다. JIT-Less 모드 진단을 통해 JIT-Less에 문제가 있는지 확인해주세요."
+            "value" : "인증서를 찾을 수 없습니다. Runtime Mode 모드 진단을 통해 Runtime Mode에 문제가 있는지 확인해주세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie znaleziono certyfikatu podpisującego. Sprawdź stronę Diagnozy JIT-Less i zobacz czy istnieją problemy z Twoją konfiguracją JIT-Less."
+            "value" : "Nie znaleziono certyfikatu podpisującego. Sprawdź stronę Diagnozy Runtime Mode i zobacz czy istnieją problemy z Twoją konfiguracją Runtime Mode."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falha ao encontrar certificado. Por favor, verifique a página de diagnóstico do modo JIT-Less e verifique se tem algum erro com a sua configuração do JIT-Less."
+            "value" : "Falha ao encontrar certificado. Por favor, verifique a página de diagnóstico do modo Runtime Mode e verifique se tem algum erro com a sua configuração do Runtime Mode."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось найти сертификат для подписи. Откройте диагностику режима JIT-less для выяснения причины."
+            "value" : "Не удалось найти сертификат для подписи. Откройте диагностику режима runtime mode для выяснения причины."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det gick inte att hitta signeringscertifikatet. Kontrollera JIT-Less diagnostik sida och se om det finns något med din JIT-less setup."
+            "value" : "Det gick inte att hitta signeringscertifikatet. Kontrollera Runtime Mode diagnostik sida och se om det finns något med din runtime mode setup."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İmza sertifikası bulunamadı. Lütfen JIT-Less Teşhis sayfasını kontrol edin ve JIT-Less kurulumunuzda bir sorun olup olmadığını kontrol edin."
+            "value" : "İmza sertifikası bulunamadı. Lütfen Runtime Mode Teşhis sayfasını kontrol edin ve Runtime Mode kurulumunuzda bir sorun olup olmadığını kontrol edin."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không thể tìm thấy chứng chỉ ký. Hãy kiểm tra trang Chuẩn đoán JIT-Less để xem có vấn đề gì với thiết lập JIT-Less của bạn."
+            "value" : "Không thể tìm thấy chứng chỉ ký. Hãy kiểm tra trang Chuẩn đoán Runtime Mode để xem có vấn đề gì với thiết lập Runtime Mode của bạn."
           }
         },
         "zh-Hans" : {

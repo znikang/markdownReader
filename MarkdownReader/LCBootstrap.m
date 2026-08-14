@@ -259,7 +259,7 @@ static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContaine
     if (!LCSharedUtils.certificatePassword && !isSideStore) {
 #if !TARGET_OS_SIMULATOR
         if(@available(iOS 26.0 ,*))  {
-            return @"JITLess mode is required since iOS 26. Please set it up in MarkdownReader settings.";
+            return @"RuntimeMode mode is required since iOS 26. Please set it up in MarkdownReader settings.";
         }
 #endif
         // First of all, let's check if we have JIT
@@ -267,7 +267,7 @@ static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContaine
             usleep(1000*100);
         }
         if (!checkJITEnabled()) {
-            appError = @"JIT was not enabled. If you want to use MarkdownReader without JIT, set up JITLess mode in settings.";
+            appError = @"JIT was not enabled. If you want to use MarkdownReader without JIT, set up RuntimeMode mode in settings.";
             return appError;
         }
     }

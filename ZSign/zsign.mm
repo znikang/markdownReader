@@ -304,7 +304,7 @@ int checkCert(NSData *key,
     return bRet;
 }
 
-// this method is used to get teamId for ADP/Enterprise certs ,don't use it in normal jitless
+// this method is used to get teamId for ADP/Enterprise certs ,don't use it in normal runtimeMode
 + (NSString*)getTeamIdWithCert:(NSData *)cert pass:(NSString *)pass {
     string strPassword;
 
