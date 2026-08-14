@@ -127,7 +127,7 @@ private struct LaunchPageA: View {
     @State private var isSelectingFiles = false
     @State private var selectedFilePaths = Set<String>()
     @State private var choosingMoveDestination = false
-    @State private var isSidebarExpanded = true
+    @State private var isSidebarExpanded = false
 
     private var storageURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -224,64 +224,97 @@ private struct LaunchPageA: View {
     }
 
     private var workspaceView: some View {
-        HStack(spacing: 0) {
-            VStack(spacing: 10) {
+        ZStack(alignment: .leading) {
+            workspaceContent
+
+            if isSidebarExpanded {
+                Color.black.opacity(0.12)
+                    .ignoresSafeArea()
+                    .onTapGesture { closeSidebar() }
+
+                workspaceSidebar
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+                    .zIndex(1)
+            } else {
                 Button {
                     withAnimation(.easeInOut(duration: 0.22)) {
-                        isSidebarExpanded.toggle()
+                        isSidebarExpanded = true
                     }
                 } label: {
-                    Image(systemName: isSidebarExpanded ? "chevron.left" : "chevron.right")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(width: isSidebarExpanded ? 62 : 28, height: 30)
-                        .background(Color(UIColor.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .frame(width: 24, height: 44)
+                        .background(.regularMaterial, in: Capsule())
+                        .shadow(color: .black.opacity(0.16), radius: 4, x: 1, y: 1)
                 }
-                .accessibilityLabel(isSidebarExpanded ? "收合側邊欄" : "展開側邊欄")
+                .padding(.leading, 3)
+                .accessibilityLabel("展開側邊欄")
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: isSidebarExpanded)
+    }
 
-                workspaceTabButton(.outline, icon: "list.bullet.indent", title: "大綱")
-                workspaceTabButton(.mindMap, icon: "point.3.connected.trianglepath.dotted", title: "心智圖")
-                workspaceTabButton(.help, icon: "questionmark.circle", title: "說明")
+    private var workspaceSidebar: some View {
+        VStack(spacing: 10) {
+            Button(action: closeSidebar) {
+                Image(systemName: "chevron.left")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(width: 62, height: 30)
+                    .background(Color(UIColor.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+            }
+            .accessibilityLabel("收合側邊欄")
+
+            workspaceTabButton(.outline, icon: "list.bullet.indent", title: "大綱")
+            workspaceTabButton(.mindMap, icon: "point.3.connected.trianglepath.dotted", title: "心智圖")
+            workspaceTabButton(.help, icon: "questionmark.circle", title: "說明")
+            Spacer()
+        }
+        .padding(.vertical, 16)
+        .frame(width: 76)
+        .background(.regularMaterial)
+        .shadow(color: .black.opacity(0.2), radius: 12, x: 5, y: 0)
+    }
+
+    private var workspaceContent: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(workspaceTitle)
+                    .font(.title2.bold())
                 Spacer()
-            }
-            .padding(.vertical, 16)
-            .frame(width: isSidebarExpanded ? 76 : 36)
-            .background(Color(UIColor.secondarySystemGroupedBackground))
-            .animation(.easeInOut(duration: 0.22), value: isSidebarExpanded)
-
-            VStack(spacing: 0) {
-                HStack {
-                    Text(workspaceTitle)
-                        .font(.title2.bold())
-                    Spacer()
-                    if selectedTab == .outline {
-                        Button(isSelectingFiles ? "取消" : "搬移") {
-                            isSelectingFiles.toggle()
-                            if !isSelectingFiles { selectedFilePaths.removeAll() }
-                        }
-                    }
-                    if selectedTab != .help {
-                        Menu {
-                            Button("新增文件", systemImage: "square.and.pencil", action: newDocument)
-                            Button("新增資料夾", systemImage: "folder.badge.plus") { creatingFolder = true }
-                            Button("匯入 MD", systemImage: "doc.badge.plus") { choosingFile = true }
-                            Button("從網址下載", systemImage: "link") { requestingURL = true }
-                        } label: {
-                            Image(systemName: "plus.circle.fill").font(.title2)
-                        }
+                if selectedTab == .outline {
+                    Button(isSelectingFiles ? "取消" : "搬移") {
+                        isSelectingFiles.toggle()
+                        if !isSelectingFiles { selectedFilePaths.removeAll() }
                     }
                 }
-                .padding()
-                Divider()
-
-                switch selectedTab {
-                case .outline:
-                    outlineBrowser
-                case .mindMap:
-                    mindMapPreview
-                case .help:
-                    helpView
+                if selectedTab != .help {
+                    Menu {
+                        Button("新增文件", systemImage: "square.and.pencil", action: newDocument)
+                        Button("新增資料夾", systemImage: "folder.badge.plus") { creatingFolder = true }
+                        Button("匯入 MD", systemImage: "doc.badge.plus") { choosingFile = true }
+                        Button("從網址下載", systemImage: "link") { requestingURL = true }
+                    } label: {
+                        Image(systemName: "plus.circle.fill").font(.title2)
+                    }
                 }
             }
+            .padding()
+            Divider()
+
+            switch selectedTab {
+            case .outline:
+                outlineBrowser
+            case .mindMap:
+                mindMapPreview
+            case .help:
+                helpView
+            }
+        }
+    }
+
+    private func closeSidebar() {
+        withAnimation(.easeInOut(duration: 0.22)) {
+            isSidebarExpanded = false
         }
     }
 
@@ -297,6 +330,7 @@ private struct LaunchPageA: View {
         Button {
             selectedTab = tab
             refreshFiles()
+            closeSidebar()
         } label: {
             VStack(spacing: 5) {
                 Image(systemName: icon).font(.title3)
