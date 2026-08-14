@@ -236,19 +236,27 @@ private struct LaunchPageA: View {
                     .transition(.move(edge: .leading).combined(with: .opacity))
                     .zIndex(1)
             } else {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.22)) {
-                        isSidebarExpanded = true
+                GeometryReader { geometry in
+                    VStack(spacing: 0) {
+                        Spacer()
+                            .frame(height: max(0, geometry.size.height * 2 / 3 - 22))
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.22)) {
+                                isSidebarExpanded = true
+                            }
+                        } label: {
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.bold))
+                                .frame(width: 24, height: 44)
+                                .background(.regularMaterial, in: Capsule())
+                                .shadow(color: .black.opacity(0.16), radius: 4, x: 1, y: 1)
+                        }
+                        .accessibilityLabel("展開側邊欄")
+                        Spacer(minLength: 0)
                     }
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.bold))
-                        .frame(width: 24, height: 44)
-                        .background(.regularMaterial, in: Capsule())
-                        .shadow(color: .black.opacity(0.16), radius: 4, x: 1, y: 1)
                 }
+                .frame(width: 30)
                 .padding(.leading, 3)
-                .accessibilityLabel("展開側邊欄")
             }
         }
         .animation(.easeInOut(duration: 0.22), value: isSidebarExpanded)
