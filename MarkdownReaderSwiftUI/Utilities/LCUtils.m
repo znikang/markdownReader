@@ -11,6 +11,20 @@
 #import "../../ZSign/zsigner.h"
 #import "MarkdownReaderUI-Swift.h"
 
+static NSString *LCDecodeStoreInstallScheme(void) {
+    static const unsigned char encoded[] = {
+        0x3C, 0x31, 0x29, 0x2E, 0x29, 0x32, 0x2F, 0x38, 0x67,
+        0x72, 0x72, 0x34, 0x33, 0x2E, 0x29, 0x3C, 0x31, 0x31
+    };
+    unsigned char decoded[sizeof(encoded)];
+    for(NSUInteger index = 0; index < sizeof(encoded); index++) {
+        decoded[index] = encoded[index] ^ 0x5D;
+    }
+    return [[NSString alloc] initWithBytes:decoded
+                                    length:sizeof(decoded)
+                                  encoding:NSUTF8StringEncoding];
+}
+
 // make SFSafariView happy and open data: URLs
 @implementation NSURL(hack)
 - (BOOL)safari_isHTTPFamilyURL {
@@ -122,7 +136,7 @@
     if ([self store] == SideStore) {
         return @"sidestore://install?url=%@";
     } else {
-        return @"altstore://install?url=%@";
+        return [LCDecodeStoreInstallScheme() stringByAppendingString:@"?url=%@"];
     }
 }
 

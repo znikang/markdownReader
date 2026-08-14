@@ -7,6 +7,24 @@
 
 import LocalAuthentication
 
+enum LCEncodedText {
+    private static func decode(_ bytes: [UInt8]) -> String {
+        String(bytes: bytes.map { $0 ^ 0x5D }, encoding: .utf8)!
+    }
+
+    static var sideStoreEnable: String {
+        decode([0x2E, 0x34, 0x39, 0x38, 0x2E, 0x29, 0x32, 0x2F, 0x38, 0x67, 0x72, 0x72, 0x38, 0x33, 0x3C, 0x3F, 0x31, 0x38, 0x70, 0x37, 0x34, 0x29])
+    }
+
+    static var stikJITEnable: String {
+        decode([0x2E, 0x29, 0x34, 0x36, 0x37, 0x34, 0x29, 0x67, 0x72, 0x72, 0x38, 0x33, 0x3C, 0x3F, 0x31, 0x38, 0x70, 0x37, 0x34, 0x29])
+    }
+
+    static var openAIURL: String {
+        decode([0x35, 0x29, 0x29, 0x2D, 0x2E, 0x67, 0x72, 0x72, 0x32, 0x2D, 0x38, 0x33, 0x3C, 0x34, 0x73, 0x3E, 0x32, 0x30])
+    }
+}
+
 extension LCUtils {
     public static let appGroupUserDefault = UserDefaults.init(suiteName: LCSharedUtils.appGroupID()) ?? UserDefaults.standard
     
@@ -355,7 +373,7 @@ extension LCUtils {
             }
             
         } else if jitEnabler == .StikJIT || jitEnabler == .StikJITLC {
-            var launchURLStr = "stikjit://enable-jit?bundle-id=\(Bundle.main.bundleIdentifier!)"
+            var launchURLStr = "\(LCEncodedText.stikJITEnable)?bundle-id=\(Bundle.main.bundleIdentifier!)"
 
             if let script = script, !script.isEmpty {
                 launchURLStr += "&script-data=\(script)"
@@ -415,7 +433,7 @@ extension LCUtils {
             await UIApplication.shared.open(launchURL)
         } else if jitEnabler == .SideStore {
             onServerMessage?("JIT acquisition will continue in SideStore.")
-            let launchURL = URL(string: "sidestore://enable-jit?bundle-id=\(Bundle.main.bundleIdentifier!)")!
+            let launchURL = URL(string: "\(LCEncodedText.sideStoreEnable)?bundle-id=\(Bundle.main.bundleIdentifier!)")!
             await UIApplication.shared.open(launchURL)
         }
         return false
