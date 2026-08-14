@@ -101,58 +101,45 @@ struct LaunchGateView: View {
 }
 
 private struct LaunchPageA: View {
-    @State private var markdown = "# Markdown 閱讀器\n\n請從檔案開啟 `.md`，或輸入網址下載 Markdown。"
-    @State private var documentTitle = "Markdown"
+    private enum WorkspaceTab { case outline, mindMap }
+    private enum Screen { case workspace, reader, editor }
+
+    @State private var selectedTab: WorkspaceTab = .outline
+    @State private var screen: Screen = .workspace
+    @State private var markdown = "# Markdown 閱讀器\n\n請建立或匯入 Markdown 文件。"
+    @State private var documentTitle = "未命名"
+    @State private var currentFile: URL?
+    @State private var localFiles: [URL] = []
     @State private var choosingFile = false
     @State private var requestingURL = false
     @State private var remoteURL = ""
     @State private var isLoading = false
     @State private var errorMessage: String?
 
-    var body: some View {
-        NavigationView {
-            ZStack {
-                Color(UIColor.systemGroupedBackground).ignoresSafeArea()
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 14) {
-                        ForEach(Array(markdownBlocks.enumerated()), id: \.offset) { _, block in
-                            MarkdownBlockView(block: block)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 18)
-                }
+    private var storageURL: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("MarkdownReader", isDirectory: true)
+    }
 
-                if isLoading {
-                    ProgressView("正在載入 Markdown…")
-                        .padding(22)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-                }
+    var body: some View {
+        ZStack {
+            Color(UIColor.systemGroupedBackground).ignoresSafeArea()
+            switch screen {
+            case .workspace:
+                workspaceView
+            case .reader:
+                readerView
+            case .editor:
+                editorView
             }
-            .navigationTitle(documentTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Menu {
-                        Button {
-                            choosingFile = true
-                        } label: {
-                            Label("開啟 MD 檔", systemImage: "doc")
-                        }
-                        Button {
-                            requestingURL = true
-                        } label: {
-                            Label("從網址開啟", systemImage: "link")
-                        }
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                }
+
+            if isLoading {
+                ProgressView("正在載入 Markdown…")
+                    .padding(22)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
             }
         }
-        .navigationViewStyle(.stack)
+        .onAppear(perform: refreshFiles)
         .fileImporter(
             isPresented: $choosingFile,
             allowedContentTypes: [UTType(filenameExtension: "md") ?? .plainText, .plainText]
@@ -185,6 +172,186 @@ private struct LaunchPageA: View {
         }
     }
 
+    private var workspaceView: some View {
+        HStack(spacing: 0) {
+            VStack(spacing: 10) {
+                workspaceTabButton(.outline, icon: "list.bullet.indent", title: "大綱")
+                workspaceTabButton(.mindMap, icon: "point.3.connected.trianglepath.dotted", title: "心智圖")
+                Spacer()
+            }
+            .padding(.vertical, 16)
+            .frame(width: 76)
+            .background(Color(UIColor.secondarySystemGroupedBackground))
+
+            VStack(spacing: 0) {
+                HStack {
+                    Text(selectedTab == .outline ? "本地資料" : "心智圖預覽")
+                        .font(.title2.bold())
+                    Spacer()
+                    Menu {
+                        Button("新增文件", systemImage: "square.and.pencil", action: newDocument)
+                        Button("匯入 MD", systemImage: "doc.badge.plus") { choosingFile = true }
+                        Button("從網址開啟", systemImage: "link") { requestingURL = true }
+                    } label: {
+                        Image(systemName: "plus.circle.fill").font(.title2)
+                    }
+                }
+                .padding()
+                Divider()
+
+                if selectedTab == .outline {
+                    outlineBrowser
+                } else {
+                    mindMapPreview
+                }
+            }
+        }
+    }
+
+    private func workspaceTabButton(_ tab: WorkspaceTab, icon: String, title: String) -> some View {
+        Button {
+            selectedTab = tab
+        } label: {
+            VStack(spacing: 5) {
+                Image(systemName: icon).font(.title3)
+                Text(title).font(.caption2)
+            }
+            .foregroundColor(selectedTab == tab ? .white : .accentColor)
+            .frame(width: 62, height: 58)
+            .background(selectedTab == tab ? Color.accentColor : Color.clear, in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    private var outlineBrowser: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 8) {
+                if localFiles.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "doc.text.magnifyingglass").font(.system(size: 42)).foregroundColor(.secondary)
+                        Text("尚未建立 Markdown 文件").foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 80)
+                }
+                ForEach(localFiles, id: \.path) { file in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Button { openLocalFile(file) } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: "doc.text.fill").foregroundColor(.accentColor)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(file.deletingPathExtension().lastPathComponent).fontWeight(.semibold)
+                                    Text(file.lastPathComponent).font(.caption).foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundColor(.secondary)
+                            }
+                            .padding(13)
+                        }
+                        .buttonStyle(.plain)
+
+                        ForEach(outlineHeadings(for: file)) { heading in
+                            Button { openLocalFile(file) } label: {
+                                HStack(spacing: 8) {
+                                    Rectangle()
+                                        .fill(Color.accentColor.opacity(0.35))
+                                        .frame(width: 12, height: 1)
+                                    Text(heading.title)
+                                        .font(.subheadline)
+                                        .lineLimit(1)
+                                    Spacer()
+                                }
+                                .padding(.leading, CGFloat(heading.level - 1) * 14 + 18)
+                                .padding(.trailing, 12)
+                                .padding(.vertical, 7)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+                }
+            }
+            .padding()
+        }
+    }
+
+    private var mindMapPreview: some View {
+        ScrollView([.horizontal, .vertical]) {
+            HStack(alignment: .center, spacing: 18) {
+                Text("MarkdownReader")
+                    .font(.headline)
+                    .padding(.horizontal, 18).padding(.vertical, 12)
+                    .foregroundColor(.white)
+                    .background(Color.accentColor, in: Capsule())
+
+                Rectangle().fill(Color.accentColor.opacity(0.5)).frame(width: 28, height: 2)
+
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(localFiles, id: \.path) { file in
+                        Button { openLocalFile(file) } label: {
+                            HStack(spacing: 8) {
+                                Circle().fill(Color.accentColor).frame(width: 7, height: 7)
+                                Text(file.deletingPathExtension().lastPathComponent)
+                                    .fontWeight(.medium)
+                                    .lineLimit(1)
+                            }
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                            .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(30)
+            .frame(minWidth: 500, minHeight: 350, alignment: .leading)
+        }
+    }
+
+    private var readerView: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Button { screen = .workspace } label: { Label("返回", systemImage: "chevron.left") }
+                Spacer()
+                Text(documentTitle).font(.headline).lineLimit(1)
+                Spacer()
+                Button("編輯") { screen = .editor }
+            }
+            .padding()
+            .background(Color(UIColor.secondarySystemGroupedBackground))
+            Divider()
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 14) {
+                    ForEach(Array(markdownBlocks.enumerated()), id: \.offset) { _, block in
+                        MarkdownBlockView(block: block)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .textSelection(.enabled)
+                .padding(20)
+            }
+        }
+    }
+
+    private var editorView: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Button("取消") { screen = .reader }
+                Spacer()
+                TextField("文件名稱", text: $documentTitle)
+                    .multilineTextAlignment(.center)
+                    .font(.headline)
+                Spacer()
+                Button("儲存", action: saveDocument).font(.body.weight(.semibold))
+            }
+            .padding()
+            .background(Color(UIColor.secondarySystemGroupedBackground))
+            Divider()
+            TextEditor(text: $markdown)
+                .font(.system(.body, design: .monospaced))
+                .padding(10)
+                .autocorrectionDisabled()
+        }
+    }
+
     private var markdownBlocks: [MarkdownBlock] {
         MarkdownBlock.parse(markdown)
     }
@@ -196,8 +363,11 @@ private struct LaunchPageA: View {
         }
 
         do {
-            markdown = try String(contentsOf: url, encoding: .utf8)
-            documentTitle = url.deletingPathExtension().lastPathComponent
+            try FileManager.default.createDirectory(at: storageURL, withIntermediateDirectories: true)
+            let destination = uniqueDestination(for: url.lastPathComponent)
+            try Data(contentsOf: url).write(to: destination, options: .atomic)
+            refreshFiles()
+            openLocalFile(destination)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -230,11 +400,91 @@ private struct LaunchPageA: View {
                 documentTitle = url.deletingPathExtension().lastPathComponent.isEmpty
                     ? "Markdown"
                     : url.deletingPathExtension().lastPathComponent
+                currentFile = nil
+                screen = .reader
             } catch {
                 errorMessage = error.localizedDescription
             }
         }
     }
+
+    private func newDocument() {
+        markdown = "# 新文件\n\n開始編輯內容…"
+        documentTitle = "新文件"
+        currentFile = nil
+        screen = .editor
+    }
+
+    private func refreshFiles() {
+        do {
+            try FileManager.default.createDirectory(at: storageURL, withIntermediateDirectories: true)
+            localFiles = try FileManager.default.contentsOfDirectory(
+                at: storageURL,
+                includingPropertiesForKeys: nil,
+                options: [.skipsHiddenFiles]
+            )
+            .filter { ["md", "markdown", "txt"].contains($0.pathExtension.lowercased()) }
+            .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func outlineHeadings(for file: URL) -> [MarkdownHeading] {
+        guard let text = try? String(contentsOf: file, encoding: .utf8) else { return [] }
+        return text.components(separatedBy: .newlines).compactMap { line in
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            let level = trimmed.prefix(while: { $0 == "#" }).count
+            guard (1...6).contains(level), trimmed.dropFirst(level).hasPrefix(" ") else { return nil }
+            return MarkdownHeading(level: level, title: String(trimmed.dropFirst(level + 1)))
+        }
+    }
+
+    private func openLocalFile(_ url: URL) {
+        do {
+            markdown = try String(contentsOf: url, encoding: .utf8)
+            documentTitle = url.deletingPathExtension().lastPathComponent
+            currentFile = url
+            screen = .reader
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func saveDocument() {
+        do {
+            try FileManager.default.createDirectory(at: storageURL, withIntermediateDirectories: true)
+            let safeName = documentTitle
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .replacingOccurrences(of: "/", with: "-")
+            let destination = currentFile ?? uniqueDestination(for: "\(safeName.isEmpty ? "未命名" : safeName).md")
+            try Data(markdown.utf8).write(to: destination, options: .atomic)
+            currentFile = destination
+            documentTitle = destination.deletingPathExtension().lastPathComponent
+            refreshFiles()
+            screen = .reader
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func uniqueDestination(for filename: String) -> URL {
+        var destination = storageURL.appendingPathComponent(filename)
+        let stem = destination.deletingPathExtension().lastPathComponent
+        let ext = destination.pathExtension
+        var index = 2
+        while FileManager.default.fileExists(atPath: destination.path) {
+            destination = storageURL.appendingPathComponent("\(stem)-\(index)\(ext.isEmpty ? "" : ".\(ext)")")
+            index += 1
+        }
+        return destination
+    }
+}
+
+private struct MarkdownHeading: Identifiable {
+    let id = UUID()
+    let level: Int
+    let title: String
 }
 
 private enum MarkdownBlock {
