@@ -340,6 +340,13 @@ private struct LaunchPageA: View {
                 )
 
                 helpSection(
+                    title: "表格",
+                    icon: "tablecells",
+                    description: "使用直線符號 | 分隔欄位，第二行用 --- 分隔標題與資料。:--- 代表靠左、:---: 代表置中、---: 代表靠右。目前 Reader 尚未提供表格版面渲染，會先以一般文字顯示。",
+                    example: "| 標的 | 名稱 | 價格 |\n|:---|:---|---:|\n| XBI | 生技 ETF | $130.69 |\n| IBB | 生技 ETF | $166.83 |"
+                )
+
+                helpSection(
                     title: "連結、程式碼與分隔線",
                     icon: "link",
                     description: "連結使用方括號與小括號；三個反引號包住多行程式碼；三個減號建立分隔線。",
