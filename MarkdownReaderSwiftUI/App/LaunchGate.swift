@@ -457,8 +457,25 @@ private struct LaunchPageA: View {
             let safeName = documentTitle
                 .trimmingCharacters(in: .whitespacesAndNewlines)
                 .replacingOccurrences(of: "/", with: "-")
-            let destination = currentFile ?? uniqueDestination(for: "\(safeName.isEmpty ? "未命名" : safeName).md")
+                .replacingOccurrences(of: ":", with: "-")
+            let filename = "\(safeName.isEmpty ? "未命名" : safeName).md"
+            let requestedDestination = storageURL.appendingPathComponent(filename)
+            let destination: URL
+
+            if let currentFile, currentFile.standardizedFileURL != requestedDestination.standardizedFileURL {
+                destination = FileManager.default.fileExists(atPath: requestedDestination.path)
+                    ? uniqueDestination(for: filename)
+                    : requestedDestination
+            } else {
+                destination = currentFile ?? uniqueDestination(for: filename)
+            }
+
             try Data(markdown.utf8).write(to: destination, options: .atomic)
+            if let currentFile,
+               currentFile.standardizedFileURL != destination.standardizedFileURL,
+               FileManager.default.fileExists(atPath: currentFile.path) {
+                try FileManager.default.removeItem(at: currentFile)
+            }
             currentFile = destination
             documentTitle = destination.deletingPathExtension().lastPathComponent
             refreshFiles()
