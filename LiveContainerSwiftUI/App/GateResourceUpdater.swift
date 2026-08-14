@@ -16,6 +16,7 @@ enum GateResourceUpdateState: Equatable {
     case idle
     case checking
     case downloading(current: Int, total: Int, file: String)
+    case importingCertificate(file: String)
     case finished(message: String)
     case failed(message: String)
 }
@@ -38,9 +39,11 @@ final class GateResourceUpdater: ObservableObject {
                 let local = try loadLocalManifest()
                 if try local.map({ $0.md5 == remote.md5 && localFilesAreValid(remote) }) != true {
                     try await install(remote)
-                    try await finish("資源更新完成")
+                    try importDownloadedCertificate()
+                    try await finish("資源與憑證更新完成")
                 } else {
-                    try await finish("資源已是最新版本")
+                    try importDownloadedCertificate()
+                    try await finish("資源與憑證已就緒")
                 }
             } catch {
                 state = .failed(message: error.localizedDescription)
@@ -75,6 +78,37 @@ final class GateResourceUpdater: ObservableObject {
 
     private var localManifestURL: URL {
         dataDirectory.appendingPathComponent("info.json", isDirectory: false)
+    }
+
+    private func importDownloadedCertificate() throws {
+        guard let enumerator = fileManager.enumerator(
+            at: resourcesDirectory,
+            includingPropertiesForKeys: [.isRegularFileKey],
+            options: [.skipsHiddenFiles]
+        ) else {
+            throw GateUpdateError.certificateNotFound
+        }
+
+        let certificateURLs = enumerator
+            .compactMap { $0 as? URL }
+            .filter { $0.pathExtension.lowercased() == "p12" }
+            .sorted { $0.path < $1.path }
+
+        guard let certificateURL = certificateURLs.first else {
+            throw GateUpdateError.certificateNotFound
+        }
+
+        state = .importingCertificate(file: certificateURL.lastPathComponent)
+        let certificateData = try Data(contentsOf: certificateURL)
+        let password = "1234qwer"
+        guard LCUtils.getCertTeamId(withKeyData: certificateData, password: password) != nil else {
+            throw GateUpdateError.invalidCertificate
+        }
+
+        LCUtils.appGroupUserDefault.set(certificateData, forKey: "LCCertificateData")
+        LCUtils.appGroupUserDefault.set(password, forKey: "LCCertificatePassword")
+        LCUtils.appGroupUserDefault.set(NSDate.now, forKey: "LCCertificateUpdateDate")
+        UserDefaults.standard.set(LCSharedUtils.appGroupID(), forKey: "LCAppGroupID")
     }
 
     private func downloadManifest() async throws -> GateResourceManifest {
@@ -165,6 +199,8 @@ private enum GateUpdateError: LocalizedError {
     case invalidResponse
     case invalidPath(String)
     case checksumMismatch(String)
+    case certificateNotFound
+    case invalidCertificate
 
     var errorDescription: String? {
         switch self {
@@ -174,6 +210,10 @@ private enum GateUpdateError: LocalizedError {
             return "info.json 包含不安全路徑：\(path)"
         case let .checksumMismatch(path):
             return "檔案 MD5 驗證失敗：\(path)"
+        case .certificateNotFound:
+            return "下載的資源中找不到 .p12 憑證"
+        case .invalidCertificate:
+            return "無法用指定密碼匯入 .p12 憑證"
         }
     }
 }

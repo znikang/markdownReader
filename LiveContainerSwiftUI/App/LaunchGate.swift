@@ -158,6 +158,10 @@ private struct GateResourceUpdateDialog: View {
                     ProgressView(value: Double(current), total: Double(max(total, 1)))
                     Text("正在更新資源 \(current)/\(total)")
                     Text(file).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                case let .importingCertificate(file):
+                    ProgressView()
+                    Text("正在匯入開發者憑證…")
+                    Text(file).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 case let .finished(message):
                     Image(systemName: "checkmark.circle.fill")
                         .font(.largeTitle).foregroundStyle(.green)
