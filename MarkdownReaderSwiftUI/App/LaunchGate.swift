@@ -163,12 +163,12 @@ private struct LaunchPageA: View {
                 errorMessage = error.localizedDescription
             }
         }
-        .alert("從網址開啟", isPresented: $requestingURL) {
+        .alert("從網址下載", isPresented: $requestingURL) {
             TextField("https://example.com/readme.md", text: $remoteURL)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             Button("取消", role: .cancel) {}
-            Button("開啟") {
+            Button("下載並開啟") {
                 loadRemoteMarkdown()
             }
         } message: {
@@ -248,7 +248,7 @@ private struct LaunchPageA: View {
                         Button("新增文件", systemImage: "square.and.pencil", action: newDocument)
                         Button("新增資料夾", systemImage: "folder.badge.plus") { creatingFolder = true }
                         Button("匯入 MD", systemImage: "doc.badge.plus") { choosingFile = true }
-                        Button("從網址開啟", systemImage: "link") { requestingURL = true }
+                        Button("從網址下載", systemImage: "link") { requestingURL = true }
                     } label: {
                         Image(systemName: "plus.circle.fill").font(.title2)
                     }
@@ -617,12 +617,15 @@ private struct LaunchPageA: View {
                 guard let text = String(data: data, encoding: .utf8) else {
                     throw MarkdownReaderError.invalidEncoding
                 }
-                markdown = text
-                documentTitle = url.deletingPathExtension().lastPathComponent.isEmpty
+                let title = url.deletingPathExtension().lastPathComponent.isEmpty
                     ? "Markdown"
                     : url.deletingPathExtension().lastPathComponent
-                currentFile = nil
-                screen = .reader
+                let targetDirectory = activeFolder ?? storageURL
+                try FileManager.default.createDirectory(at: targetDirectory, withIntermediateDirectories: true)
+                let destination = uniqueDestination(for: "\(title).md", in: targetDirectory)
+                try Data(text.utf8).write(to: destination, options: .atomic)
+                refreshFiles()
+                openLocalFile(destination)
             } catch {
                 errorMessage = error.localizedDescription
             }
