@@ -239,7 +239,7 @@ private struct LaunchPageA: View {
                         .font(.title2.bold())
                     Spacer()
                     if selectedTab == .outline {
-                        Button(isSelectingFiles ? "取消選取" : "多選") {
+                        Button(isSelectingFiles ? "取消" : "搬移") {
                             isSelectingFiles.toggle()
                             if !isSelectingFiles { selectedFilePaths.removeAll() }
                         }
