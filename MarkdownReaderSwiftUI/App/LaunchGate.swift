@@ -324,33 +324,6 @@ private struct LaunchPageA: View {
                                     )
                                 }
                                 .buttonStyle(.plain)
-
-                                ForEach(Array(outlineHeadings(for: file).enumerated()), id: \.offset) { index, heading in
-                                    let nodeKey = "\(file.path)#\(index)"
-                                    Button {
-                                        selectedMindMapFile = file
-                                        selectedMindMapNodeKey = nodeKey
-                                        selectedMindMapNodeTitle = heading.title
-                                    } label: {
-                                        HStack(spacing: 7) {
-                                            Image(systemName: "arrow.turn.down.right")
-                                                .font(.caption)
-                                                .foregroundColor(.accentColor.opacity(0.7))
-                                            Text(heading.title)
-                                                .font(.subheadline)
-                                                .lineLimit(1)
-                                        }
-                                        .padding(.horizontal, 11).padding(.vertical, 8)
-                                        .background(
-                                            selectedMindMapNodeKey == nodeKey
-                                                ? Color.accentColor.opacity(0.16)
-                                                : Color(UIColor.tertiarySystemGroupedBackground),
-                                            in: RoundedRectangle(cornerRadius: 9)
-                                        )
-                                    }
-                                    .buttonStyle(.plain)
-                                    .padding(.leading, CGFloat(heading.level) * 24)
-                                }
                             }
                         }
                     }
