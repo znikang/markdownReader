@@ -349,8 +349,8 @@ private struct LaunchPageA: View {
                 helpSection(
                     title: "連結、程式碼與分隔線",
                     icon: "link",
-                    description: "連結使用方括號與小括號；三個反引號包住多行程式碼；三個減號建立分隔線。",
-                    example: "[OpenAI](https://openai.com)\n\n```\nlet value = 1\n```\n\n---"
+                    description: "連結使用方括號與小括號；三個反引號包住多行程式碼。在開頭的反引號後可寫 json、swift、javascript 或 bash 等語言名稱。三個減號可建立分隔線。目前 Reader 會顯示等寬程式碼框，但尚未提供語法著色與右上角語言標籤。",
+                    example: "[OpenAI](https://openai.com)\n\n```json\n{\n  \"ioredis\": \"^5.3.0\",\n  \"bcrypt\": \"^5.1.1\"\n}\n```\n\n```swift\nlet value = 1\n```\n\n---"
                 )
             }
             .padding()
