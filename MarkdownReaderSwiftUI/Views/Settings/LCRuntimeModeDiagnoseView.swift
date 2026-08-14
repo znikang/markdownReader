@@ -340,13 +340,7 @@ struct LCRuntimeModeDiagnoseView : View {
         if certificateDataFound {
             validateCertificate()
         }
-        let task = SecTaskCreateFromSelf(nil)
-        guard let value = SecTaskCopyValueForEntitlement(task, "com.apple.developer.team-identifier" as CFString, nil), let teamId = value.takeRetainedValue() as? String else {
-            errorInfo = "Failed to read com.apple.developer.team-identifier"
-            errorShow = true
-            return
-        }
-        expectedTeamId = teamId
+        expectedTeamId = UserDefaults.standard.string(forKey: "LCCertificateTeamId") ?? ""
         
         loaded = true
     }

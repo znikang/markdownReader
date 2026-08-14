@@ -748,7 +748,7 @@ static NSString *LCLegacyRuntimeSignKey(void) {
         NSString *execPath = [NSString stringWithFormat:@"%@/%@", _bundlePath, _infoPlist[@"CFBundleExecutable"]];
         __block uint32_t sdkVersion = 0;
         LCParseMachO(execPath.UTF8String, true, ^(const char *path, struct mach_header_64 *header, int fd, void *filePtr) {
-            sdkVersion = dyld_get_sdk_version((const struct mach_header *)header);
+            sdkVersion = LCSDKVersionFromMachHeader((const struct mach_header *)header);
         });
         NSLog(@"[LC] sdkversion = %8x", sdkVersion);
         _info[@"spoofSDKVersion"] = [NSNumber numberWithUnsignedInt:sdkVersion];

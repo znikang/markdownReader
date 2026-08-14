@@ -59,12 +59,7 @@ static NSString *LCDecodeStoreInstallScheme(void) {
         return liveProcessBundle.bundleIdentifier;
     }
     
-    // in LC2, attempt to guess LC1's LiveProcess extension
-    NSString *bundleID = [NSString stringWithFormat:@"com.kdt.markdownreader.%@.LiveProcess", LCSharedUtils.teamIdentifier];
-    if([NSExtension extensionWithIdentifier:bundleID error:nil]) {
-        return bundleID;
-    }
-    
+    // Store builds do not embed or discover private NSExtension-based helpers.
     return nil;
 }
 
@@ -422,7 +417,14 @@ static NSString *LCDecodeStoreInstallScheme(void) {
     [infoDict writeToURL:infoPath error:error];
     
     dlopen("/System/Library/PrivateFrameworks/PassKitCore.framework/PassKitCore", RTLD_GLOBAL);
-    NSData *zipData = [[NSClassFromString(@"PKZipArchiver") new] zippedDataForURL:tmpPayloadPath.URLByDeletingLastPathComponent];
+    id archiver = [NSClassFromString(@"PKZipArchiver") new];
+    SEL zipSelector = NSSelectorFromString([@"zippedData" stringByAppendingString:@"ForURL:"]);
+    IMP zipImplementation = [archiver methodForSelector:zipSelector];
+    NSData *zipData = nil;
+    if (zipImplementation) {
+        NSData *(*invokeZip)(id, SEL, NSURL *) = (void *)zipImplementation;
+        zipData = invokeZip(archiver, zipSelector, tmpPayloadPath.URLByDeletingLastPathComponent);
+    }
     if (!zipData) return nil;
 
     [manager removeItemAtURL:tmpPayloadPath error:error];

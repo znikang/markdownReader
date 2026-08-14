@@ -48,7 +48,8 @@
     
     // init extension
     NSError* error = nil;
-    _extension = [NSExtension extensionWithIdentifier:LCUtils.liveProcessBundleIdentifier error:&error];
+    Class extensionClass = NSClassFromString(@"NSExtension");
+    _extension = [extensionClass extensionWithIdentifier:LCUtils.liveProcessBundleIdentifier error:&error];
     if(error) {
         [delegate appSceneVC:self didInitializeWithError:error];
         return nil;
@@ -124,7 +125,7 @@
     // At this point, the process is spawned and we're ready to create a scene to render in our app
     RBSProcessHandle* processHandle = [PrivClass(RBSProcessHandle) handleForPredicate:predicate error:nil];
     [manager registerProcessForAuditToken:processHandle.auditToken];
-    UIApplicationSceneSpecification *specification = [UIApplicationSceneSpecification specification];
+    id specification = [(id)NSClassFromString(@"UIApplicationSceneSpecification") specification];
     
     void (^updateSceneSettings)(id) = ^void(UIMutableApplicationSceneSettings *settings) {
         settings.canShowAlerts = YES;
@@ -133,7 +134,7 @@
         settings.foreground = YES;
         //settings.interruptionPolicy = 2; // reconnect
         settings.level = 1;
-        settings.persistenceIdentifier = self.dataUUID;
+        [settings setValue:self.dataUUID forKey:@"persistenceIdentifier"];
         settings.statusBarDisabled = !self.isNativeWindow;
         //settings.previewMaximumSize =
         //settings.deviceOrientationEventsEnabled = YES;
@@ -142,21 +143,21 @@
         }
     };
     void (^updateSceneClientSettings)(id) = ^void(UIMutableApplicationSceneClientSettings *clientSettings) {
-        clientSettings.interfaceOrientation = UIInterfaceOrientationPortrait;
+        [clientSettings setValue:@(UIInterfaceOrientationPortrait) forKey:@"interfaceOrientation"];
         clientSettings.statusBarStyle = 0;
     };
 
     if (@available(iOS 18.0, *)) {
         // Use new API for iOS 18+. While some of these APIs are available since 17.0, we're only interested in fixing event deferring issue
-        _UISceneHostingControllerAdvancedConfiguration *config = [[_UISceneHostingControllerAdvancedConfiguration alloc] initWithProcessIdentity:processHandle.identity];
-        config.sceneSpecification = specification;
+        id config = [[NSClassFromString(@"_UISceneHostingControllerAdvancedConfiguration") alloc] initWithProcessIdentity:processHandle.identity];
+        [config setValue:specification forKey:@"sceneSpecification"];
         if (@available(iOS 27.0, *)) {} else {
             // on 27 manually adding this is not need, also setAdditionalExtensions: doesn't exist for some reason
-            config.additionalExtensions = [NSOrderedSet orderedSetWithArray:@[
+            [config setValue:[NSOrderedSet orderedSetWithArray:@[
                 PrivClass(_UISceneHostingEventDeferringExtension),
-            ]];
+            ]] forKey:@"additionalExtensions"];
         }
-        self.hostingController = [[_UISceneHostingController alloc] initWithAdvancedConfiguration:config];
+        self.hostingController = [(id)[NSClassFromString(@"_UISceneHostingController") alloc] initWithAdvancedConfiguration:config];
         /// !! do NOT use self.hostingController.sceneView here as it breaks keyboard focus on iOS 26 below. I have no idea why this happens even though both return the same object. Maybe sceneView didn't initialize its ViewController properly?
         self.contentView = self.hostingController.sceneViewController.view;
         self.contentView.clipsToBounds = NO;
@@ -195,10 +196,10 @@
         
         // For new API, let FBSSceneObserver send host scene events instead of NSExtensionContext
         NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
-        [center removeObserver:self.extension name:UIApplicationDidBecomeActiveNotification object:UIApp];
-        [center removeObserver:self.extension name:UIApplicationWillResignActiveNotification object:UIApp];
-        [center removeObserver:self.extension name:UIApplicationDidEnterBackgroundNotification object:UIApp];
-        [center removeObserver:self.extension name:UIApplicationWillEnterForegroundNotification object:UIApp];
+        [center removeObserver:self.extension name:UIApplicationDidBecomeActiveNotification object:UIApplication.sharedApplication];
+        [center removeObserver:self.extension name:UIApplicationWillResignActiveNotification object:UIApplication.sharedApplication];
+        [center removeObserver:self.extension name:UIApplicationDidEnterBackgroundNotification object:UIApplication.sharedApplication];
+        [center removeObserver:self.extension name:UIApplicationWillEnterForegroundNotification object:UIApplication.sharedApplication];
     } else {
         self.sceneID = [NSString stringWithFormat:@"sceneID:%@-%@", @"LiveProcess", self.dataUUID];
         FBSMutableSceneDefinition *definition = [PrivClass(FBSMutableSceneDefinition) definition];
@@ -273,7 +274,7 @@
         }
         [self updateSettingsWithBlock:^(UIMutableApplicationSceneSettings *settings) {
             settings.deviceOrientation = UIDevice.currentDevice.orientation;
-            settings.interfaceOrientation = self.view.window.windowScene.interfaceOrientation;
+            [settings setValue:@(self.view.window.windowScene.interfaceOrientation) forKey:@"interfaceOrientation"];
             CGRect frame = self.view.frame;
             if(!self.usesHostingControllerAPI) {
                 frame.size.width /= self.scaleRatio;
@@ -314,7 +315,7 @@
     /// This is also reachable on legacy path when contentView is nil during early setup
     UIMutableApplicationSceneSettings *tempSettings = [self.presenter.scene.settings mutableCopy];
     if(!tempSettings) {
-        tempSettings = [UIMutableApplicationSceneSettings new];
+        tempSettings = [(id)NSClassFromString(@"UIMutableApplicationSceneSettings") new];
     }
     updateSettingsBlock(tempSettings);
     CGRect frame = tempSettings.frame;
@@ -377,12 +378,12 @@
     NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
     if(enabled) {
         // Re-add UIApplicationDidEnterBackgroundNotification
-        [center addObserver:self.extension selector:@selector(_hostDidEnterBackgroundNote:) name:UIApplicationDidEnterBackgroundNotification object:UIApp];
-        [center addObserver:self.extension selector:@selector(_hostWillResignActiveNote:) name:UIApplicationWillResignActiveNotification object:UIApp];
+        [center addObserver:self.extension selector:@selector(_hostDidEnterBackgroundNote:) name:UIApplicationDidEnterBackgroundNotification object:UIApplication.sharedApplication];
+        [center addObserver:self.extension selector:@selector(_hostWillResignActiveNote:) name:UIApplicationWillResignActiveNotification object:UIApplication.sharedApplication];
     } else {
         // Remove UIApplicationDidEnterBackgroundNotification so apps like YouTube can continue playing video
-        [center removeObserver:self.extension name:UIApplicationDidEnterBackgroundNotification object:UIApp];
-        [center removeObserver:self.extension name:UIApplicationWillResignActiveNotification object:UIApp];
+        [center removeObserver:self.extension name:UIApplicationDidEnterBackgroundNotification object:UIApplication.sharedApplication];
+        [center removeObserver:self.extension name:UIApplicationWillResignActiveNotification object:UIApplication.sharedApplication];
     }
 }
 
@@ -399,17 +400,18 @@
 - (void)openURLScheme:(NSString *)urlString {
     [self.presenter.scene updateSettingsWithTransitionBlock:^(id settings) {
         // pull from UserDefaults.standard.setValue(launchURLStr, forKey: "launchAppUrlScheme")
-        UIApplicationSceneTransitionContext *context = [UIApplicationSceneTransitionContext new];
+        UIApplicationSceneTransitionContext *context = [(id)NSClassFromString(@"UIApplicationSceneTransitionContext") new];
         NSURL *url = [NSURL URLWithString:urlString];
         context.payload = @{UIApplicationLaunchOptionsURLKey: urlString};
-        context.actions = [NSSet setWithObject:[[UIOpenURLAction alloc] initWithURL:url]];
+        id openAction = [[NSClassFromString(@"UIOpenURLAction") alloc] initWithURL:url];
+        context.actions = openAction ? [NSSet setWithObject:openAction] : [NSSet set];
         return context;
     }];
 }
 
 - (void)handleStatusBarTapAction:(UIAction *)action {
     [self.presenter.scene updateSettingsWithTransitionBlock:^(id settings) {
-        UIApplicationSceneTransitionContext *context = [UIApplicationSceneTransitionContext new];
+        UIApplicationSceneTransitionContext *context = [(id)NSClassFromString(@"UIApplicationSceneTransitionContext") new];
         context.actions = [NSSet setWithObject:action];
         return context;
     }];

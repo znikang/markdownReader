@@ -103,25 +103,8 @@ static void NSFMGuestHooksInit() {
 @implementation DOCConfiguration(MarkdownReaderHook)
 
 - (void)hook_setHostIdentifier:(NSString *)ignored {
-    CFErrorRef error = NULL;
-    void* taskSelf = SecTaskCreateFromSelf(NULL);
-    CFTypeRef value = SecTaskCopyValueForEntitlement(taskSelf, CFSTR("application-identifier"), &error);
-    CFRelease(taskSelf);
-    if (value) {
-        NSString *entStr = (__bridge NSString *)value;
-        CFRelease(value);
-        NSRange dotRange = [entStr rangeOfString:@"."];
-        if (dotRange.location != NSNotFound) {
-               NSString *result = [entStr substringFromIndex:dotRange.location + 1];
-            [self hook_setHostIdentifier:result];
-        } else {
-            [self hook_setHostIdentifier:entStr];
-        }
-    } else if (error) {
-        NSLog(@"Error fetching entitlement: %@", error);
-        CFRelease(error);
-        [self hook_setHostIdentifier:ignored];
-    }
+    NSString *bundleIdentifier = NSBundle.mainBundle.bundleIdentifier;
+    [self hook_setHostIdentifier:bundleIdentifier.length > 0 ? bundleIdentifier : ignored];
 }
 
 @end

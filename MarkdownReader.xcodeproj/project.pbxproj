@@ -7,21 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		173545AF2E2C7913001B3B4C /* SideStoreSupport.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 173545A82E2C7913001B3B4C /* SideStoreSupport.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		17413FBC2D9C0BAE00F3F928 /* MarkdownReaderUI.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 17413FB52D9C0BAE00F3F928 /* MarkdownReaderUI.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		174140902D9C0E8200F3F928 /* TweakLoader.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1741403A2D9C0D0000F3F928 /* TweakLoader.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		174140942D9C0E8200F3F928 /* ZSign.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 174140542D9C0D6D00F3F928 /* ZSign.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		174140BA2D9C0F9100F3F928 /* RuntimeProbe.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 174140AD2D9C0F4100F3F928 /* RuntimeProbe.dylib */; };
 		174140D62D9C176F00F3F928 /* libarchive.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 174140D52D9C176700F3F928 /* libarchive.tbd */; };
 		17442EF63024306800E3F88A /* MarkdownReaderShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1292BD62DCA3B660065E12D /* MarkdownReaderShared.framework */; };
-		17554B732DA16988004C6D90 /* OpenSSL.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 17554B712DA16988004C6D90 /* OpenSSL.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		17554B742DA169AA004C6D90 /* OpenSSL.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 17554B712DA16988004C6D90 /* OpenSSL.xcframework */; };
 		17CAE6262F230548008B1977 /* MarkdownReaderShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1292BD62DCA3B660065E12D /* MarkdownReaderShared.framework */; };
-		17CAED2C2F234814008B1977 /* LaunchAppExtension.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = 17CAE6172F230449008B1977 /* LaunchAppExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		17E23DE92F443A9300C55733 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 17E23DDF2F443A9300C55733 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		17E23DF02F443A9300C55733 /* MarkdownReaderShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1292BD62DCA3B660065E12D /* MarkdownReaderShared.framework */; };
 		E11884B92EF7A164009C6FA6 /* dyld_bypass_validation.h in Headers */ = {isa = PBXBuildFile; fileRef = E11884B82EF7A15F009C6FA6 /* dyld_bypass_validation.h */; };
-		E1292AF32DCA3A660065E12D /* LiveProcess.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E1292AE52DCA3A660065E12D /* LiveProcess.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E1292BEC2DCA3B670065E12D /* MarkdownReaderShared.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E1292BD62DCA3B660065E12D /* MarkdownReaderShared.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E1292C052DCA3EF00065E12D /* MarkdownReaderShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1292BD62DCA3B660065E12D /* MarkdownReaderShared.framework */; };
 		E1292C072DCA434C0065E12D /* dyld_bypass_validation.m in Sources */ = {isa = PBXBuildFile; fileRef = 172CA8542D9D721700CF6989 /* dyld_bypass_validation.m */; };
@@ -107,13 +99,8 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				174140902D9C0E8200F3F928 /* TweakLoader.dylib in Embed Frameworks */,
-				173545AF2E2C7913001B3B4C /* SideStoreSupport.framework in Embed Frameworks */,
-				174140BA2D9C0F9100F3F928 /* RuntimeProbe.dylib in Embed Frameworks */,
-				17554B732DA16988004C6D90 /* OpenSSL.xcframework in Embed Frameworks */,
 				E1292BEC2DCA3B670065E12D /* MarkdownReaderShared.framework in Embed Frameworks */,
 				17413FBC2D9C0BAE00F3F928 /* MarkdownReaderUI.framework in Embed Frameworks */,
-				174140942D9C0E8200F3F928 /* ZSign.dylib in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -134,7 +121,6 @@
 			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
 			dstSubfolderSpec = 16;
 			files = (
-				17CAED2C2F234814008B1977 /* LaunchAppExtension.appex in Embed ExtensionKit Extensions */,
 			);
 			name = "Embed ExtensionKit Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -146,7 +132,6 @@
 			dstSubfolderSpec = 13;
 			files = (
 				17E23DE92F443A9300C55733 /* ShareExtension.appex in Embed Foundation Extensions */,
-				E1292AF32DCA3A660065E12D /* LiveProcess.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -280,14 +265,9 @@
 		172CA8C32D9D76AD00CF6989 /* PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
 			attributesByRelativePath = {
-				Frameworks/CydiaSubstrate.framework = (
-					CodeSignOnCopy,
-					RemoveHeadersOnCopy,
-				);
 			};
 			buildPhase = 17413FC12D9C0BAE00F3F928 /* Embed Frameworks */;
 			membershipExceptions = (
-				Frameworks/CydiaSubstrate.framework,
 			);
 		};
 		173546D42E2C82AE001B3B4C /* PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet */ = {
@@ -359,7 +339,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				17554B742DA169AA004C6D90 /* OpenSSL.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -680,12 +659,7 @@
 			);
 			dependencies = (
 				174140FA2D9C1EDA00F3F928 /* PBXTargetDependency */,
-				174140FE2D9C1EDA00F3F928 /* PBXTargetDependency */,
-				174141002D9C1EDA00F3F928 /* PBXTargetDependency */,
-				E1292AF22DCA3A660065E12D /* PBXTargetDependency */,
 				E1292BEA2DCA3B670065E12D /* PBXTargetDependency */,
-				173545AD2E2C7913001B3B4C /* PBXTargetDependency */,
-				17CAE61F2F230449008B1977 /* PBXTargetDependency */,
 				17E23DE82F443A9300C55733 /* PBXTargetDependency */,
 			);
 			name = MarkdownReader;
@@ -941,7 +915,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\nINFO_PLIST=\"${TARGET_BUILD_DIR}\"/\"${INFOPLIST_PATH}\"\n\n# Get current Git branch and commit hash\nCONFIG_BRANCH=$(git rev-parse --abbrev-ref HEAD)\nCONFIG_COMMIT=$(git log -1 --format=%h)\n\n# Combine values into a version info string\nLCVersionInfo=\"$CONFIGURATION ($CONFIG_BRANCH/$CONFIG_COMMIT)\"\n\n/usr/libexec/PlistBuddy -c \"Add :LCVersionInfo string $LCVersionInfo\" \"${INFO_PLIST}\"\ncp -n -r \"$SRCROOT\"/Resources/*.lproj \"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH\"\necho 1\n";
+			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\nINFO_PLIST=\"${TARGET_BUILD_DIR}\"/\"${INFOPLIST_PATH}\"\n\n# Get current Git branch and commit hash\nCONFIG_BRANCH=$(git rev-parse --abbrev-ref HEAD)\nCONFIG_COMMIT=$(git log -1 --format=%h)\n\n# Combine values into a version info string\nLCVersionInfo=\"$CONFIGURATION ($CONFIG_BRANCH/$CONFIG_COMMIT)\"\n\n/usr/libexec/PlistBuddy -c \"Add :LCVersionInfo string $LCVersionInfo\" \"${INFO_PLIST}\"\ncp -n -r \"$SRCROOT\"/Resources/*.lproj \"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH\"\n\necho 1\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -1026,30 +1000,10 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		173545AD2E2C7913001B3B4C /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 173545A72E2C7913001B3B4C /* SideStoreSupport */;
-			targetProxy = 173545AC2E2C7913001B3B4C /* PBXContainerItemProxy */;
-		};
 		174140FA2D9C1EDA00F3F928 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 17413FB42D9C0BAE00F3F928 /* MarkdownReaderSwiftUI */;
 			targetProxy = 174140F92D9C1EDA00F3F928 /* PBXContainerItemProxy */;
-		};
-		174140FE2D9C1EDA00F3F928 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 174140392D9C0D0000F3F928 /* TweakLoader */;
-			targetProxy = 174140FD2D9C1EDA00F3F928 /* PBXContainerItemProxy */;
-		};
-		174141002D9C1EDA00F3F928 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 174140532D9C0D6D00F3F928 /* ZSign */;
-			targetProxy = 174140FF2D9C1EDA00F3F928 /* PBXContainerItemProxy */;
-		};
-		17CAE61F2F230449008B1977 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 17CAE6162F230449008B1977 /* LaunchAppExtension */;
-			targetProxy = 17CAE61E2F230449008B1977 /* PBXContainerItemProxy */;
 		};
 		17E23DE82F443A9300C55733 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -1060,11 +1014,6 @@
 			isa = PBXTargetDependency;
 			target = E1292BD52DCA3B660065E12D /* MarkdownReaderShared */;
 			targetProxy = 17E23DF12F443A9300C55733 /* PBXContainerItemProxy */;
-		};
-		E1292AF22DCA3A660065E12D /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = E1292AE42DCA3A660065E12D /* LiveProcess */;
-			targetProxy = E1292AF12DCA3A660065E12D /* PBXContainerItemProxy */;
 		};
 		E1292BEA2DCA3B670065E12D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;

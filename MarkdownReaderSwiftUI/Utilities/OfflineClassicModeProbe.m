@@ -237,6 +237,26 @@ static NSString *LCVersionString(uint32_t version) {
             version >> 16, (version >> 8) & 0xff, version & 0xff];
 }
 
+uint32_t LCSDKVersionFromMachHeader(const struct mach_header *header) {
+    if (header == NULL) return 0;
+    const uint8_t *cursor = (const uint8_t *)header;
+    uint32_t commandCount = header->ncmds;
+    cursor += header->magic == MH_MAGIC_64 || header->magic == MH_CIGAM_64
+        ? sizeof(struct mach_header_64) : sizeof(struct mach_header);
+    for (uint32_t index = 0; index < commandCount; index++) {
+        const struct load_command *command = (const struct load_command *)cursor;
+        if (command->cmdsize < sizeof(struct load_command)) return 0;
+        if (command->cmd == LC_BUILD_VERSION) {
+            return ((const struct build_version_command *)command)->sdk;
+        }
+        if (command->cmd == LC_VERSION_MIN_IPHONEOS) {
+            return ((const struct version_min_command *)command)->sdk;
+        }
+        cursor += command->cmdsize;
+    }
+    return 0;
+}
+
 NSNumber *LCGetDefaultClassicMode(NSURL *appURL) {
     NSBundle *bundle = [NSBundle bundleWithURL:appURL];
     NSURL *executableURL = bundle.executableURL;
@@ -253,7 +273,7 @@ NSNumber *LCGetDefaultClassicMode(NSURL *appURL) {
     
     __block uint32_t sdk = 0;
     LCParseMachO(executableURL.fileSystemRepresentation, true, ^(const char *path, struct mach_header_64 *header, int fd, void *filePtr) {
-        sdk = dyld_get_sdk_version((const struct mach_header *)header);
+        sdk = LCSDKVersionFromMachHeader((const struct mach_header *)header);
     });
     
     LCFakeApplicationProxy *proxy = [[LCFakeApplicationProxy alloc]

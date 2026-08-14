@@ -61,14 +61,12 @@ void NUDGuestHooksInit(void) {
         uint64_t offset = (uint64_t)((void*)_CFPrefsCurrentAppIdentifierCache - (void*)coreFoundationHeader);
         saveCachedSymbol(@"__CFPrefsCurrentAppIdentifierCache", coreFoundationHeader, offset);
     }
-    [NSUserDefaults.lcUserDefaults _setIdentifier:(__bridge NSString*)CFStringCreateCopy(nil, *_CFPrefsCurrentAppIdentifierCache)];
     *_CFPrefsCurrentAppIdentifierCache = (__bridge CFStringRef)NSUserDefaults.lcGuestAppId;
 #else
     // FIXME: for now we skip overwriting _CFPrefsCurrentAppIdentifierCache on simulator, since there is no way to find private symbol
 #endif
     
-    NSUserDefaults* newStandardUserDefaults = [[NSUserDefaults alloc] initWithSuiteName:@"whatever"];
-    [newStandardUserDefaults _setIdentifier:NSUserDefaults.lcGuestAppId];
+    NSUserDefaults* newStandardUserDefaults = [[NSUserDefaults alloc] initWithSuiteName:NSUserDefaults.lcGuestAppId];
     NSUserDefaults.standardUserDefaults = newStandardUserDefaults;
 
 #if !TARGET_OS_SIMULATOR

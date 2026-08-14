@@ -11,8 +11,7 @@ typedef NS_ENUM(NSInteger, Store){
 };
 
 void refreshFile(NSString* execPath);
-int dyld_get_program_sdk_version(void);
-uint32_t dyld_get_sdk_version(const struct mach_header* mh);
+uint32_t LCSDKVersionFromMachHeader(const struct mach_header* mh);
 
 @interface PKZipArchiver : NSObject
 

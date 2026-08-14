@@ -44,7 +44,7 @@
                 [PiPManager.shared startPiPWithVC:self.appSceneVC];
             }
         }],
-        [UICustomViewMenuElement elementWithViewProvider:^UIView *(UICustomViewMenuElement *element) {
+        [(id)NSClassFromString(@"UICustomViewMenuElement") elementWithViewProvider:^UIView *(id element) {
             return [self scaleSliderViewWithTitle:@"lc.multitask.scale".loc min:0.5 max:2.0 value:self.scaleRatio stepInterval:0.01];
         }]
     ];
@@ -96,7 +96,7 @@
 
 - (void)setupDecoratedView {
     CGFloat navBarHeight = 44;
-    BOOL isLandscape = UIInterfaceOrientationIsLandscape(UIApp.statusBarOrientation);
+    BOOL isLandscape = UIInterfaceOrientationIsLandscape(UIApplication.sharedApplication.statusBarOrientation);
     CGRect frame = CGRectMake(0, 0, isLandscape ? 480 : 320, (isLandscape ? 320 : 480) + navBarHeight);
     CGPoint rootViewCenter = self.view.superview.center;
     frame.origin = CGPointMake(rootViewCenter.x - frame.size.width / 2, rootViewCenter.y - frame.size.height / 2);
@@ -203,11 +203,10 @@
     label.font = [UIFont boldSystemFontOfSize:12.0];
     [stackView addArrangedSubview:label];
     
-    _UIPrototypingMenuSlider *slider = [[_UIPrototypingMenuSlider alloc] init];
+    UISlider *slider = [[UISlider alloc] init];
     slider.minimumValue = minValue;
     slider.maximumValue = maxValue;
     slider.value = initialValue;
-    slider.stepSize = step;
     
     NSLayoutConstraint *sliderHeight = [slider.heightAnchor constraintEqualToConstant:40.0];
     sliderHeight.active = YES;
@@ -219,7 +218,7 @@
     return containerView;
 }
 
-- (void)scaleSliderChanged:(_UIPrototypingMenuSlider *)slider {
+- (void)scaleSliderChanged:(UISlider *)slider {
     self.scaleRatio = slider.value;
     self.appSceneVC.scaleRatio = _scaleRatio;
     if(self.appSceneVC.usesHostingControllerAPI) {
@@ -380,7 +379,7 @@
 - (void)appSceneVC:(AppSceneViewController*)vc didUpdateFromSettings:(UIMutableApplicationSceneSettings *)baseSettings transitionContext:(id)newContext lifecycleActionType:(uint32_t)actionType {
     [self.appSceneVC updateSettingsWithBlock:^(UIMutableApplicationSceneSettings *settings) {
         settings.userInterfaceStyle = baseSettings.userInterfaceStyle;
-        settings.interfaceOrientation = baseSettings.interfaceOrientation;
+        [settings setValue:@(baseSettings.interfaceOrientation) forKey:@"interfaceOrientation"];
         settings.deviceOrientation = baseSettings.deviceOrientation;
         settings.foreground = YES;
         
@@ -544,7 +543,7 @@
     // scale peripheryInsets to match the scale ratio
     settings.peripheryInsets = UIEdgeInsetsMake(settings.peripheryInsets.top/_scaleRatio, settings.peripheryInsets.left/_scaleRatio, settings.peripheryInsets.bottom/_scaleRatio, settings.peripheryInsets.right/_scaleRatio);
     if(UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPad) {
-        UIInterfaceOrientation currentOrientation = UIApp.statusBarOrientation;
+        UIInterfaceOrientation currentOrientation = UIApplication.sharedApplication.statusBarOrientation;
         if(UIInterfaceOrientationIsLandscape(currentOrientation)) {
             safeAreaInsets.top = 0;
         }

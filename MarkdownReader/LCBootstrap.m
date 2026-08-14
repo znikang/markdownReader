@@ -146,7 +146,7 @@ void overwriteMainCFBundle(void) {
     }
 #endif
     assert(mainBundleAddr != NULL);
-    *mainBundleAddr = (__bridge void *)NSBundle.mainBundle._cfBundle;
+    *mainBundleAddr = (void *)CFBundleGetMainBundle();
 }
 
 void overwriteMainNSBundle(NSBundle *newBundle) {
@@ -304,21 +304,10 @@ static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContaine
     
     if([guestAppInfo[@"doUseLCBundleId"] boolValue] ) {
         NSMutableDictionary* infoPlist = [NSMutableDictionary dictionaryWithContentsOfFile:[NSString stringWithFormat:@"%@/Info.plist", bundlePath]];
-        CFErrorRef error = NULL;
-        void* taskSelf = SecTaskCreateFromSelf(NULL);
-        CFTypeRef value = SecTaskCopyValueForEntitlement(taskSelf, CFSTR("application-identifier"), &error);
-        CFRelease(taskSelf);
-        if (value) {
-            NSString *entStr = (__bridge NSString *)value;
-            CFRelease(value);
-            NSRange dotRange = [entStr rangeOfString:@"."];
-            if (dotRange.location != NSNotFound) {
-                NSString *expectedBundleId = [entStr substringFromIndex:dotRange.location + 1];
-                if(![infoPlist[@"CFBundleIdentifier"] isEqualToString:expectedBundleId]) {
-                    infoPlist[@"CFBundleIdentifier"] = expectedBundleId;
-                    [infoPlist writeBinToFile:[NSString stringWithFormat:@"%@/Info.plist", bundlePath] atomically:YES];
-                }
-            }
+        NSString *expectedBundleId = lcMainBundle.bundleIdentifier ?: NSBundle.mainBundle.bundleIdentifier;
+        if(expectedBundleId.length > 0 && ![infoPlist[@"CFBundleIdentifier"] isEqualToString:expectedBundleId]) {
+            infoPlist[@"CFBundleIdentifier"] = expectedBundleId;
+            [infoPlist writeBinToFile:[NSString stringWithFormat:@"%@/Info.plist", bundlePath] atomically:YES];
         }
     }
     
@@ -374,7 +363,8 @@ static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContaine
     }
 
     // Locate dyld image name address
-    const char **path = _CFGetProcessPath();
+    const char *processPath = NSBundle.mainBundle.executablePath.fileSystemRepresentation;
+    const char **path = &processPath;
     const char *oldPath = *path;
     
     // Overwrite @executable_path
@@ -504,7 +494,6 @@ static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContaine
     objcArgv[0] = appBundle.executablePath;
     [NSProcessInfo.processInfo performSelector:@selector(setArguments:) withObject:objcArgv];
     NSProcessInfo.processInfo.processName = appBundle.infoDictionary[@"CFBundleExecutable"];
-    *_CFGetProgname() = NSProcessInfo.processInfo.processName.UTF8String;
     Class swiftNSProcessInfo = NSClassFromString(@"_NSSwiftProcessInfo");
     if(swiftNSProcessInfo) {
         // Swizzle the arguments method to return the ObjC arguments

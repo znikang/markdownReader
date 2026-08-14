@@ -23,11 +23,13 @@ UIEdgeInsets LCUIEdgeInsetsRotateToOrientation(UIEdgeInsets insets, UIInterfaceO
 
 // Fix _UIPrototypingMenuSlider not continually updating its value on iOS 17+
 API_AVAILABLE(ios(17.0))
+#if 0
 @implementation _UIFluidSliderInteraction(Hook)
 - (NSInteger)_state {
     return 2;
 }
 @end
+#endif
 
 @interface FBScene(hooks)
 - (void)hook__performUpdateWithoutActivation:(void (^)(UIMutableApplicationSceneSettings *settings, FBSSceneTransitionContext *context))updateBlock;
