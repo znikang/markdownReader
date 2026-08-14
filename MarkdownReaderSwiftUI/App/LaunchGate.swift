@@ -123,6 +123,7 @@ private struct LaunchPageA: View {
     @State private var selectedMindMapNodeKey: String?
     @State private var selectedMindMapNodeTitle: String?
     @State private var confirmingMindMapEdit = false
+    @State private var confirmingMindMapDelete = false
 
     private var storageURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -194,6 +195,16 @@ private struct LaunchPageA: View {
             Button("取消", role: .cancel) {}
         } message: {
             Text("進入後可修改內容，必須按儲存才會寫入文件。")
+        }
+        .confirmationDialog(
+            "確定刪除「\(selectedMindMapFile?.deletingPathExtension().lastPathComponent ?? "文件")」？",
+            isPresented: $confirmingMindMapDelete,
+            titleVisibility: .visible
+        ) {
+            Button("刪除文件", role: .destructive, action: deleteSelectedMindMapFile)
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("刪除後無法從 App 內復原。")
         }
     }
 
@@ -412,6 +423,8 @@ private struct LaunchPageA: View {
                     }
                     Spacer()
                     if let selectedMindMapFile {
+                        Button("刪除", role: .destructive) { confirmingMindMapDelete = true }
+                            .buttonStyle(.bordered)
                         Button("閱讀") { openLocalFile(selectedMindMapFile) }
                             .buttonStyle(.bordered)
                         Button("編輯") { confirmingMindMapEdit = true }
@@ -663,6 +676,20 @@ private struct LaunchPageA: View {
         guard let selectedMindMapFile else { return }
         openLocalFile(selectedMindMapFile)
         if currentFile != nil { screen = .editor }
+    }
+
+    private func deleteSelectedMindMapFile() {
+        guard let file = selectedMindMapFile else { return }
+        do {
+            try FileManager.default.removeItem(at: file)
+            if currentFile?.standardizedFileURL == file.standardizedFileURL {
+                currentFile = nil
+            }
+            clearMindMapSelection()
+            refreshFiles()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     private func saveDocument() {
