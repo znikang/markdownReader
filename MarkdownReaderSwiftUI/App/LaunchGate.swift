@@ -254,6 +254,7 @@ private struct LaunchPageA: View {
                 if let activeFolder {
                     Button {
                         self.activeFolder = nil
+                        clearMindMapSelection()
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "chevron.left")
@@ -279,6 +280,7 @@ private struct LaunchPageA: View {
                     ForEach(localFolders, id: \.path) { folder in
                     Button {
                         activeFolder = folder
+                        clearMindMapSelection()
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "folder.fill")
@@ -343,7 +345,7 @@ private struct LaunchPageA: View {
         VStack(spacing: 0) {
             ScrollView([.horizontal, .vertical]) {
                 HStack(alignment: .center, spacing: 18) {
-                    Text("MarkdownReader")
+                    Text(activeFolder?.lastPathComponent ?? "MarkdownReader")
                         .font(.headline)
                         .padding(.horizontal, 18).padding(.vertical, 12)
                         .foregroundColor(.white)
@@ -355,10 +357,9 @@ private struct LaunchPageA: View {
                         ForEach(mindMapNodes) { node in
                             VStack(alignment: .leading, spacing: 7) {
                                 Button {
-                                    selectedMindMapFile = node.isFolder ? nil : node.file
+                                    selectedMindMapFile = node.file
                                     selectedMindMapNodeKey = node.file.path
                                     selectedMindMapNodeTitle = node.title
-                                    if node.isFolder { activeFolder = node.file }
                                 } label: {
                                     HStack(spacing: 8) {
                                         if node.depth > 0 {
@@ -366,9 +367,7 @@ private struct LaunchPageA: View {
                                                 .font(.caption)
                                                 .foregroundColor(.accentColor.opacity(0.7))
                                         }
-                                        Image(systemName: node.isFolder
-                                              ? (selectedMindMapNodeKey == node.file.path ? "folder.fill" : "folder")
-                                              : (selectedMindMapNodeKey == node.file.path ? "checkmark.circle.fill" : "circle"))
+                                        Image(systemName: selectedMindMapNodeKey == node.file.path ? "checkmark.circle.fill" : "circle")
                                             .foregroundColor(.accentColor)
                                         Text(node.title)
                                             .fontWeight(.medium)
@@ -406,14 +405,6 @@ private struct LaunchPageA: View {
                             .buttonStyle(.bordered)
                         Button("編輯") { confirmingMindMapEdit = true }
                             .buttonStyle(.borderedProminent)
-                    } else {
-                        Button("進入資料夾") {
-                            guard let key = selectedMindMapNodeKey,
-                                  let folder = localFolders.first(where: { $0.path == key }) else { return }
-                            activeFolder = folder
-                            selectedTab = .outline
-                        }
-                        .buttonStyle(.borderedProminent)
                     }
                 }
                 .padding()
@@ -493,7 +484,7 @@ private struct LaunchPageA: View {
             func append(_ title: String, depth: Int, ancestors: Set<String>) {
                 guard !ancestors.contains(title), !visited.contains(title), let file = filesByTitle[title] else { return }
                 visited.insert(title)
-                result.append(MindMapDisplayNode(file: file, title: title, depth: depth, isFolder: false))
+                result.append(MindMapDisplayNode(file: file, title: title, depth: depth))
                 var next = ancestors
                 next.insert(title)
                 for child in children[title, default: []].sorted() { append(child, depth: depth + 1, ancestors: next) }
@@ -506,11 +497,8 @@ private struct LaunchPageA: View {
             for title in titles where !visited.contains(title) { append(title, depth: baseDepth, ancestors: []) }
         }
 
-        appendGroup(localFiles.filter { $0.deletingLastPathComponent() == storageURL }, baseDepth: 0)
-        for folder in localFolders {
-            result.append(MindMapDisplayNode(file: folder, title: folder.lastPathComponent, depth: 0, isFolder: true))
-            appendGroup(localFiles.filter { $0.deletingLastPathComponent() == folder }, baseDepth: 1)
-        }
+        let currentDirectory = activeFolder ?? storageURL
+        appendGroup(localFiles.filter { $0.deletingLastPathComponent() == currentDirectory }, baseDepth: 0)
         return result
     }
 
@@ -621,6 +609,12 @@ private struct LaunchPageA: View {
         }
     }
 
+    private func clearMindMapSelection() {
+        selectedMindMapFile = nil
+        selectedMindMapNodeKey = nil
+        selectedMindMapNodeTitle = nil
+    }
+
     private func outlineHeadings(for file: URL) -> [MarkdownHeading] {
         guard let text = try? String(contentsOf: file, encoding: .utf8) else { return [] }
         return text.components(separatedBy: .newlines).compactMap { line in
@@ -719,7 +713,6 @@ private struct MindMapDisplayNode: Identifiable {
     let file: URL
     let title: String
     let depth: Int
-    let isFolder: Bool
 }
 
 private enum MarkdownBlock {
