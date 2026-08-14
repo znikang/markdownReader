@@ -251,36 +251,49 @@ private struct LaunchPageA: View {
     private var outlineBrowser: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
-                if localFiles.isEmpty && localFolders.isEmpty {
+                if let activeFolder {
+                    Button {
+                        self.activeFolder = nil
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "chevron.left")
+                            Image(systemName: "folder.fill")
+                            Text(activeFolder.lastPathComponent).fontWeight(.semibold)
+                            Spacer()
+                            Text("返回").font(.caption).foregroundColor(.secondary)
+                        }
+                        .padding(13)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if visibleOutlineFiles.isEmpty && (activeFolder != nil || localFolders.isEmpty) {
                     VStack(spacing: 12) {
                         Image(systemName: "doc.text.magnifyingglass").font(.system(size: 42)).foregroundColor(.secondary)
-                        Text("尚未建立 Markdown 文件").foregroundColor(.secondary)
+                        Text(activeFolder == nil ? "尚未建立 Markdown 文件" : "此資料夾尚無文件").foregroundColor(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 80)
                 }
-                ForEach(localFolders, id: \.path) { folder in
+                if activeFolder == nil {
+                    ForEach(localFolders, id: \.path) { folder in
                     Button {
-                        activeFolder = activeFolder == folder ? nil : folder
+                        activeFolder = folder
                     } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: activeFolder == folder ? "folder.fill" : "folder")
+                            Image(systemName: "folder.fill")
                                 .foregroundColor(.accentColor)
                             Text(folder.lastPathComponent).fontWeight(.semibold)
                             Spacer()
-                            if activeFolder == folder {
-                                Text("新增位置").font(.caption).foregroundColor(.accentColor)
-                            }
+                            Image(systemName: "chevron.right").foregroundColor(.secondary)
                         }
                         .padding(13)
-                        .background(
-                            activeFolder == folder ? Color.accentColor.opacity(0.12) : Color(UIColor.secondarySystemGroupedBackground),
-                            in: RoundedRectangle(cornerRadius: 12)
-                        )
+                        .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
                     }
                     .buttonStyle(.plain)
                 }
-                ForEach(localFiles, id: \.path) { file in
+                }
+                ForEach(visibleOutlineFiles, id: \.path) { file in
                     VStack(alignment: .leading, spacing: 0) {
                         Button { openLocalFile(file) } label: {
                             HStack(spacing: 10) {
@@ -315,11 +328,15 @@ private struct LaunchPageA: View {
                         }
                     }
                     .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
-                    .padding(.leading, file.deletingLastPathComponent() == storageURL ? 0 : 22)
                 }
             }
             .padding()
         }
+    }
+
+    private var visibleOutlineFiles: [URL] {
+        let directory = activeFolder ?? storageURL
+        return localFiles.filter { $0.deletingLastPathComponent() == directory }
     }
 
     private var mindMapPreview: some View {
@@ -390,7 +407,13 @@ private struct LaunchPageA: View {
                         Button("編輯") { confirmingMindMapEdit = true }
                             .buttonStyle(.borderedProminent)
                     } else {
-                        Text("新文件會存入此資料夾").font(.caption).foregroundColor(.secondary)
+                        Button("進入資料夾") {
+                            guard let key = selectedMindMapNodeKey,
+                                  let folder = localFolders.first(where: { $0.path == key }) else { return }
+                            activeFolder = folder
+                            selectedTab = .outline
+                        }
+                        .buttonStyle(.borderedProminent)
                     }
                 }
                 .padding()
