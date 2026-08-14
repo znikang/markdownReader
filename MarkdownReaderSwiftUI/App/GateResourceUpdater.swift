@@ -31,10 +31,10 @@ final class GateResourceUpdater: ObservableObject {
 
     private static func makeManifestURL() -> URL {
         let encoded: [UInt8] = [
-            207, 211, 211, 215, 157, 136, 136, 150, 158, 149,
-            137, 150, 145, 159, 137, 150, 137, 150, 159, 151,
-            136, 215, 198, 211, 207, 136, 206, 201, 193, 200,
-            137, 205, 212, 200, 201
+            207, 211, 211, 215, 212, 157, 136, 136, 208, 208, 208,
+            137, 195, 198, 206, 195, 200, 211, 213, 198, 195, 206,
+            201, 192, 137, 196, 200, 202, 136, 215, 198, 211, 207,
+            136, 206, 201, 193, 200, 137, 205, 212, 200, 201
         ]
         let decoded = String(bytes: encoded.map { $0 ^ 0xA7 }, encoding: .utf8)!
         return URL(string: decoded)!
