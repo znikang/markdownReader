@@ -101,7 +101,7 @@ struct LaunchGateView: View {
 }
 
 private struct LaunchPageA: View {
-    private enum WorkspaceTab { case outline, mindMap }
+    private enum WorkspaceTab { case outline, mindMap, help }
     private enum Screen { case workspace, reader, editor }
 
     @State private var selectedTab: WorkspaceTab = .outline
@@ -227,6 +227,7 @@ private struct LaunchPageA: View {
             VStack(spacing: 10) {
                 workspaceTabButton(.outline, icon: "list.bullet.indent", title: "大綱")
                 workspaceTabButton(.mindMap, icon: "point.3.connected.trianglepath.dotted", title: "心智圖")
+                workspaceTabButton(.help, icon: "questionmark.circle", title: "說明")
                 Spacer()
             }
             .padding(.vertical, 16)
@@ -235,7 +236,7 @@ private struct LaunchPageA: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Text(selectedTab == .outline ? "本地資料" : "心智圖預覽")
+                    Text(workspaceTitle)
                         .font(.title2.bold())
                     Spacer()
                     if selectedTab == .outline {
@@ -244,24 +245,37 @@ private struct LaunchPageA: View {
                             if !isSelectingFiles { selectedFilePaths.removeAll() }
                         }
                     }
-                    Menu {
-                        Button("新增文件", systemImage: "square.and.pencil", action: newDocument)
-                        Button("新增資料夾", systemImage: "folder.badge.plus") { creatingFolder = true }
-                        Button("匯入 MD", systemImage: "doc.badge.plus") { choosingFile = true }
-                        Button("從網址下載", systemImage: "link") { requestingURL = true }
-                    } label: {
-                        Image(systemName: "plus.circle.fill").font(.title2)
+                    if selectedTab != .help {
+                        Menu {
+                            Button("新增文件", systemImage: "square.and.pencil", action: newDocument)
+                            Button("新增資料夾", systemImage: "folder.badge.plus") { creatingFolder = true }
+                            Button("匯入 MD", systemImage: "doc.badge.plus") { choosingFile = true }
+                            Button("從網址下載", systemImage: "link") { requestingURL = true }
+                        } label: {
+                            Image(systemName: "plus.circle.fill").font(.title2)
+                        }
                     }
                 }
                 .padding()
                 Divider()
 
-                if selectedTab == .outline {
+                switch selectedTab {
+                case .outline:
                     outlineBrowser
-                } else {
+                case .mindMap:
                     mindMapPreview
+                case .help:
+                    helpView
                 }
             }
+        }
+    }
+
+    private var workspaceTitle: String {
+        switch selectedTab {
+        case .outline: return "本地資料"
+        case .mindMap: return "心智圖預覽"
+        case .help: return "使用說明"
         }
     }
 
@@ -278,6 +292,76 @@ private struct LaunchPageA: View {
             .frame(width: 62, height: 58)
             .background(selectedTab == tab ? Color.accentColor : Color.clear, in: RoundedRectangle(cornerRadius: 12))
         }
+    }
+
+    private var helpView: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                helpSection(
+                    title: "建立心智圖關聯",
+                    icon: "point.3.connected.trianglepath.dotted",
+                    description: "心智圖以目前資料夾內的文件標題作為節點。若文件沒有設定父節點，它會顯示在根層。",
+                    example: "文件標題：3\n\n###### 2\n\n文件 3 的正文內容"
+                )
+
+                VStack(alignment: .leading, spacing: 9) {
+                    Text("關聯結果").font(.headline)
+                    Text("在文件「3」中加入 `###### 2`，表示文件 3 是文件 2 的子節點。父文件標題必須完全相同，包含大小寫與空格。")
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("2\n└── 3")
+                        .font(.system(.body, design: .monospaced))
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(UIColor.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                    Label("六個 # 是本 App 保留的父節點指令，不會顯示在 Reader。", systemImage: "info.circle")
+                        .font(.footnote).foregroundColor(.secondary)
+                }
+                .helpCard()
+
+                helpSection(
+                    title: "Markdown 標題",
+                    icon: "textformat.size",
+                    description: "一到五個 # 用於正文標題。# 後面必須加一個空格。六個 # 保留給心智圖關聯。",
+                    example: "# 第一層標題\n## 第二層標題\n### 第三層標題"
+                )
+
+                helpSection(
+                    title: "文字樣式",
+                    icon: "bold.italic.underline",
+                    description: "可使用粗體、斜體、刪除線與行內程式碼。",
+                    example: "**粗體**\n*斜體*\n~~刪除線~~\n`行內程式碼`"
+                )
+
+                helpSection(
+                    title: "清單與引用",
+                    icon: "list.bullet",
+                    description: "使用 - 建立項目清單、數字加句點建立編號清單、> 建立引用。",
+                    example: "- 項目一\n- 項目二\n\n1. 第一項\n2. 第二項\n\n> 這是一段引用"
+                )
+
+                helpSection(
+                    title: "連結、程式碼與分隔線",
+                    icon: "link",
+                    description: "連結使用方括號與小括號；三個反引號包住多行程式碼；三個減號建立分隔線。",
+                    example: "[OpenAI](https://openai.com)\n\n```\nlet value = 1\n```\n\n---"
+                )
+            }
+            .padding()
+        }
+    }
+
+    private func helpSection(title: String, icon: String, description: String, example: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(title, systemImage: icon).font(.headline)
+            Text(description).fixedSize(horizontal: false, vertical: true)
+            Text(example)
+                .font(.system(.body, design: .monospaced))
+                .textSelection(.enabled)
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(UIColor.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+        }
+        .helpCard()
     }
 
     private var outlineBrowser: some View {
@@ -829,6 +913,15 @@ private struct MarkdownHeading: Identifiable {
     let id = UUID()
     let level: Int
     let title: String
+}
+
+private extension View {
+    func helpCard() -> some View {
+        self
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+    }
 }
 
 private struct MindMapDisplayNode: Identifiable {
