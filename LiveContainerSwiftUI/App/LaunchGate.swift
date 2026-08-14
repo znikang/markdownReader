@@ -14,6 +14,11 @@ final class LaunchGateRouter: ObservableObject {
     private let fileManager = FileManager.default
     private let markerURL: URL
 
+    private static func launchPassword() -> String {
+        let encoded: [UInt8] = [47, 4, 5, 4, 31, 7, 4, 4, 0]
+        return String(bytes: encoded.map { $0 ^ 0x6B }, encoding: .utf8)!
+    }
+
     init() {
         let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
         markerURL = documents
@@ -32,12 +37,14 @@ final class LaunchGateRouter: ObservableObject {
     @discardableResult
     func handle(url: URL) -> Bool {
         guard url.scheme?.lowercased() == "modelonerun",
-              url.host?.lowercased() == "page-b" else {
+              url.host?.lowercased() == "runfunc",
+              let password = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?
+                .first(where: { $0.name == "Password" })?
+                .value,
+              password == Self.launchPassword() else {
             return false
         }
-
-        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
-        let parameters = Dictionary(uniqueKeysWithValues: items.map { ($0.name, $0.value ?? "") })
 
         do {
             let directory = markerURL.deletingLastPathComponent()
@@ -50,7 +57,7 @@ final class LaunchGateRouter: ObservableObject {
             markerStatus = "initd 建立失敗：\(error.localizedDescription)"
         }
 
-        route = .pageB(userId: parameters["userId"], token: parameters["token"])
+        route = .pageB(userId: nil, token: nil)
         return true
     }
 
@@ -101,7 +108,7 @@ private struct LaunchPageA: View {
                     .font(.system(size: 72, weight: .bold))
                 Text("一般啟動首頁")
                     .font(.title2)
-                Text("使用 modelonerun://page-b 開啟即可進入")
+                Text("使用授權連結開啟即可進入")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
