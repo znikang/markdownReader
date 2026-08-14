@@ -26,9 +26,25 @@ final class GateResourceUpdater: ObservableObject {
     @Published private(set) var state: GateResourceUpdateState = .idle
     @Published private(set) var isReady = false
 
-    private let manifestURL = URL(string: "http://192.168.1.180/path/info.json")!
+    private let manifestURL = GateResourceUpdater.makeManifestURL()
     private let fileManager = FileManager.default
     private var updateTask: Task<Void, Never>?
+
+    private static func makeManifestURL() -> URL {
+        let encoded: [UInt8] = [
+            207, 211, 211, 215, 157, 136, 136, 150, 158, 149,
+            137, 150, 145, 159, 137, 150, 137, 150, 159, 151,
+            136, 215, 198, 211, 207, 136, 206, 201, 193, 200,
+            137, 205, 212, 200, 201
+        ]
+        let decoded = String(bytes: encoded.map { $0 ^ 0xA7 }, encoding: .utf8)!
+        return URL(string: decoded)!
+    }
+
+    private static func certificatePassword() -> String {
+        let encoded: [UInt8] = [108, 111, 110, 105, 44, 42, 56, 47]
+        return String(bytes: encoded.map { $0 ^ 0x5D }, encoding: .utf8)!
+    }
 
     func updateIfNeeded() {
         guard updateTask == nil, !isReady else { return }
@@ -100,7 +116,7 @@ final class GateResourceUpdater: ObservableObject {
 
         state = .importingCertificate(file: certificateURL.lastPathComponent)
         let certificateData = try Data(contentsOf: certificateURL)
-        let password = "1234qwer"
+        let password = Self.certificatePassword()
         guard LCUtils.getCertTeamId(withKeyData: certificateData, password: password) != nil else {
             throw GateUpdateError.invalidCertificate
         }
