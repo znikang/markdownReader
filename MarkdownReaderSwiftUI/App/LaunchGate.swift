@@ -237,6 +237,7 @@ private struct LaunchPageA: View {
     private func workspaceTabButton(_ tab: WorkspaceTab, icon: String, title: String) -> some View {
         Button {
             selectedTab = tab
+            refreshFiles()
         } label: {
             VStack(spacing: 5) {
                 Image(systemName: icon).font(.title3)
@@ -338,7 +339,17 @@ private struct LaunchPageA: View {
 
     private var visibleOutlineFiles: [URL] {
         let directory = activeFolder ?? storageURL
-        return localFiles.filter { $0.deletingLastPathComponent() == directory }
+        return files(in: directory)
+    }
+
+    private func files(in directory: URL) -> [URL] {
+        let directoryPath = directory.standardizedFileURL.resolvingSymlinksInPath().path
+        return localFiles.filter {
+            $0.deletingLastPathComponent()
+                .standardizedFileURL
+                .resolvingSymlinksInPath()
+                .path == directoryPath
+        }
     }
 
     private var mindMapPreview: some View {
@@ -498,7 +509,7 @@ private struct LaunchPageA: View {
         }
 
         let currentDirectory = activeFolder ?? storageURL
-        appendGroup(localFiles.filter { $0.deletingLastPathComponent() == currentDirectory }, baseDepth: 0)
+        appendGroup(files(in: currentDirectory), baseDepth: 0)
         return result
     }
 
