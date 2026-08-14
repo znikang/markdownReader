@@ -169,10 +169,6 @@ private struct GateResourceUpdateDialog: View {
                     ProgressView()
                     Text("正在匯入開發者憑證…")
                     Text(file).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                case let .finished(message):
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.largeTitle).foregroundStyle(.green)
-                    Text(message)
                 case let .failed(message):
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.largeTitle).foregroundStyle(.orange)

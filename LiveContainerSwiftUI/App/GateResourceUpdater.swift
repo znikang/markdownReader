@@ -17,7 +17,6 @@ enum GateResourceUpdateState: Equatable {
     case checking
     case downloading(current: Int, total: Int, file: String)
     case importingCertificate(file: String)
-    case finished(message: String)
     case failed(message: String)
 }
 
@@ -56,10 +55,10 @@ final class GateResourceUpdater: ObservableObject {
                 if try local.map({ $0.md5 == remote.md5 && localFilesAreValid(remote) }) != true {
                     try await install(remote)
                     try importDownloadedCertificate()
-                    try await finish("資源與憑證更新完成")
+                    finish()
                 } else {
                     try importDownloadedCertificate()
-                    try await finish("資源與憑證已就緒")
+                    finish()
                 }
             } catch {
                 state = .failed(message: error.localizedDescription)
@@ -76,9 +75,7 @@ final class GateResourceUpdater: ObservableObject {
         updateIfNeeded()
     }
 
-    private func finish(_ message: String) async throws {
-        state = .finished(message: message)
-        try await Task.sleep(nanoseconds: 1_000_000_000)
+    private func finish() {
         state = .idle
         isReady = true
     }
