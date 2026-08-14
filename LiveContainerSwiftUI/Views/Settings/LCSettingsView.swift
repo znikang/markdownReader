@@ -7,7 +7,6 @@
 
 import Foundation
 import SwiftUI
-import UserNotifications
 
 enum JITEnablerType: Int {
     case SideJITServer = 0
@@ -126,14 +125,6 @@ struct LCSettingsView: View {
                     }
                 }
                 
-                Section {
-                    Button {
-                        clearNotifications()
-                    } label: {
-                        Text("lc.settings.clearNotifications".loc)
-                    }
-                }
-
                 Section {
                     if sharedModel.multiLCStatus != 2 {
                         NavigationLink {
@@ -308,17 +299,6 @@ struct LCSettingsView: View {
         }
     }
     
-    func clearNotifications() {
-        let notificationCenter = UNUserNotificationCenter.current()
-        notificationCenter.removeAllDeliveredNotifications()
-        notificationCenter.removeAllPendingNotificationRequests()
-        if #available(iOS 16.0, *) {
-            notificationCenter.setBadgeCount(0)
-        } else {
-            UIApplication.shared.applicationIconBadgeNumber = 0
-        }
-    }
-
     func export() {
         let fileManager = FileManager.default
         let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first!
