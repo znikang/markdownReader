@@ -110,6 +110,10 @@ private struct LaunchPageA: View {
     @State private var documentTitle = "未命名"
     @State private var currentFile: URL?
     @State private var localFiles: [URL] = []
+    @State private var localFolders: [URL] = []
+    @State private var activeFolder: URL?
+    @State private var creatingFolder = false
+    @State private var newFolderName = ""
     @State private var choosingFile = false
     @State private var requestingURL = false
     @State private var remoteURL = ""
@@ -166,6 +170,13 @@ private struct LaunchPageA: View {
         } message: {
             Text("輸入 Markdown 檔案網址")
         }
+        .alert("新增資料夾", isPresented: $creatingFolder) {
+            TextField("資料夾名稱", text: $newFolderName)
+            Button("取消", role: .cancel) { newFolderName = "" }
+            Button("建立", action: createFolder)
+        } message: {
+            Text("新資料夾會成為心智圖的根節點。")
+        }
         .alert("無法開啟 Markdown", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
@@ -204,6 +215,7 @@ private struct LaunchPageA: View {
                     Spacer()
                     Menu {
                         Button("新增文件", systemImage: "square.and.pencil", action: newDocument)
+                        Button("新增資料夾", systemImage: "folder.badge.plus") { creatingFolder = true }
                         Button("匯入 MD", systemImage: "doc.badge.plus") { choosingFile = true }
                         Button("從網址開啟", systemImage: "link") { requestingURL = true }
                     } label: {
@@ -239,13 +251,34 @@ private struct LaunchPageA: View {
     private var outlineBrowser: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
-                if localFiles.isEmpty {
+                if localFiles.isEmpty && localFolders.isEmpty {
                     VStack(spacing: 12) {
                         Image(systemName: "doc.text.magnifyingglass").font(.system(size: 42)).foregroundColor(.secondary)
                         Text("尚未建立 Markdown 文件").foregroundColor(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 80)
+                }
+                ForEach(localFolders, id: \.path) { folder in
+                    Button {
+                        activeFolder = activeFolder == folder ? nil : folder
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: activeFolder == folder ? "folder.fill" : "folder")
+                                .foregroundColor(.accentColor)
+                            Text(folder.lastPathComponent).fontWeight(.semibold)
+                            Spacer()
+                            if activeFolder == folder {
+                                Text("新增位置").font(.caption).foregroundColor(.accentColor)
+                            }
+                        }
+                        .padding(13)
+                        .background(
+                            activeFolder == folder ? Color.accentColor.opacity(0.12) : Color(UIColor.secondarySystemGroupedBackground),
+                            in: RoundedRectangle(cornerRadius: 12)
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
                 ForEach(localFiles, id: \.path) { file in
                     VStack(alignment: .leading, spacing: 0) {
@@ -282,6 +315,7 @@ private struct LaunchPageA: View {
                         }
                     }
                     .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.leading, file.deletingLastPathComponent() == storageURL ? 0 : 22)
                 }
             }
             .padding()
@@ -304,9 +338,10 @@ private struct LaunchPageA: View {
                         ForEach(mindMapNodes) { node in
                             VStack(alignment: .leading, spacing: 7) {
                                 Button {
-                                    selectedMindMapFile = node.file
+                                    selectedMindMapFile = node.isFolder ? nil : node.file
                                     selectedMindMapNodeKey = node.file.path
                                     selectedMindMapNodeTitle = node.title
+                                    if node.isFolder { activeFolder = node.file }
                                 } label: {
                                     HStack(spacing: 8) {
                                         if node.depth > 0 {
@@ -314,7 +349,9 @@ private struct LaunchPageA: View {
                                                 .font(.caption)
                                                 .foregroundColor(.accentColor.opacity(0.7))
                                         }
-                                        Image(systemName: selectedMindMapNodeKey == node.file.path ? "checkmark.circle.fill" : "circle")
+                                        Image(systemName: node.isFolder
+                                              ? (selectedMindMapNodeKey == node.file.path ? "folder.fill" : "folder")
+                                              : (selectedMindMapNodeKey == node.file.path ? "checkmark.circle.fill" : "circle"))
                                             .foregroundColor(.accentColor)
                                         Text(node.title)
                                             .fontWeight(.medium)
@@ -338,19 +375,23 @@ private struct LaunchPageA: View {
                 .frame(minWidth: 500, minHeight: 350, alignment: .leading)
             }
 
-            if let selectedMindMapFile {
+            if let selectedMindMapNodeTitle {
                 Divider()
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("已選取").font(.caption).foregroundColor(.secondary)
-                        Text(selectedMindMapNodeTitle ?? selectedMindMapFile.deletingPathExtension().lastPathComponent)
+                        Text(selectedMindMapNodeTitle)
                             .font(.subheadline.weight(.semibold)).lineLimit(1)
                     }
                     Spacer()
-                    Button("閱讀") { openLocalFile(selectedMindMapFile) }
-                        .buttonStyle(.bordered)
-                    Button("編輯") { confirmingMindMapEdit = true }
-                        .buttonStyle(.borderedProminent)
+                    if let selectedMindMapFile {
+                        Button("閱讀") { openLocalFile(selectedMindMapFile) }
+                            .buttonStyle(.bordered)
+                        Button("編輯") { confirmingMindMapEdit = true }
+                            .buttonStyle(.borderedProminent)
+                    } else {
+                        Text("新文件會存入此資料夾").font(.caption).foregroundColor(.secondary)
+                    }
                 }
                 .padding()
                 .background(Color(UIColor.secondarySystemGroupedBackground))
@@ -413,39 +454,40 @@ private struct LaunchPageA: View {
     }
 
     private var mindMapNodes: [MindMapDisplayNode] {
-        let filesByTitle = Dictionary(uniqueKeysWithValues: localFiles.map {
-            ($0.deletingPathExtension().lastPathComponent, $0)
-        })
-        let sortedTitles = filesByTitle.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-        let parentByTitle = Dictionary(uniqueKeysWithValues: sortedTitles.map { title in
-            (title, parentTitle(for: filesByTitle[title]!))
-        })
-        var children: [String: [String]] = [:]
-        for title in sortedTitles {
-            guard let parent = parentByTitle[title] ?? nil,
-                  parent != title,
-                  filesByTitle[parent] != nil else { continue }
-            children[parent, default: []].append(title)
-        }
-        for key in children.keys { children[key]?.sort { $0.localizedStandardCompare($1) == .orderedAscending } }
-
         var result: [MindMapDisplayNode] = []
-        var visited = Set<String>()
-        func append(_ title: String, depth: Int, ancestors: Set<String>) {
-            guard !ancestors.contains(title), !visited.contains(title), let file = filesByTitle[title] else { return }
-            visited.insert(title)
-            result.append(MindMapDisplayNode(file: file, title: title, depth: depth))
-            var nextAncestors = ancestors
-            nextAncestors.insert(title)
-            for child in children[title, default: []] { append(child, depth: depth + 1, ancestors: nextAncestors) }
+        func appendGroup(_ files: [URL], baseDepth: Int) {
+            let filesByTitle = Dictionary(uniqueKeysWithValues: files.map {
+                ($0.deletingPathExtension().lastPathComponent, $0)
+            })
+            let titles = filesByTitle.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            let parents = Dictionary(uniqueKeysWithValues: titles.map { ($0, parentTitle(for: filesByTitle[$0]!)) })
+            var children: [String: [String]] = [:]
+            for title in titles {
+                guard let parent = parents[title] ?? nil, parent != title, filesByTitle[parent] != nil else { continue }
+                children[parent, default: []].append(title)
+            }
+            var visited = Set<String>()
+            func append(_ title: String, depth: Int, ancestors: Set<String>) {
+                guard !ancestors.contains(title), !visited.contains(title), let file = filesByTitle[title] else { return }
+                visited.insert(title)
+                result.append(MindMapDisplayNode(file: file, title: title, depth: depth, isFolder: false))
+                var next = ancestors
+                next.insert(title)
+                for child in children[title, default: []].sorted() { append(child, depth: depth + 1, ancestors: next) }
+            }
+            let roots = titles.filter {
+                guard let parent = parents[$0] ?? nil else { return true }
+                return parent == $0 || filesByTitle[parent] == nil
+            }
+            for root in roots { append(root, depth: baseDepth, ancestors: []) }
+            for title in titles where !visited.contains(title) { append(title, depth: baseDepth, ancestors: []) }
         }
 
-        let roots = sortedTitles.filter { title in
-            guard let parent = parentByTitle[title] ?? nil else { return true }
-            return parent == title || filesByTitle[parent] == nil
+        appendGroup(localFiles.filter { $0.deletingLastPathComponent() == storageURL }, baseDepth: 0)
+        for folder in localFolders {
+            result.append(MindMapDisplayNode(file: folder, title: folder.lastPathComponent, depth: 0, isFolder: true))
+            appendGroup(localFiles.filter { $0.deletingLastPathComponent() == folder }, baseDepth: 1)
         }
-        for root in roots { append(root, depth: 0, ancestors: []) }
-        for remaining in sortedTitles where !visited.contains(remaining) { append(remaining, depth: 0, ancestors: []) }
         return result
     }
 
@@ -457,7 +499,7 @@ private struct LaunchPageA: View {
 
         do {
             try FileManager.default.createDirectory(at: storageURL, withIntermediateDirectories: true)
-            let destination = uniqueDestination(for: url.lastPathComponent)
+            let destination = uniqueDestination(for: url.lastPathComponent, in: activeFolder ?? storageURL)
             try Data(contentsOf: url).write(to: destination, options: .atomic)
             refreshFiles()
             openLocalFile(destination)
@@ -511,13 +553,46 @@ private struct LaunchPageA: View {
     private func refreshFiles() {
         do {
             try FileManager.default.createDirectory(at: storageURL, withIntermediateDirectories: true)
-            localFiles = try FileManager.default.contentsOfDirectory(
+            let rootItems = try FileManager.default.contentsOfDirectory(
                 at: storageURL,
-                includingPropertiesForKeys: nil,
+                includingPropertiesForKeys: [.isDirectoryKey],
                 options: [.skipsHiddenFiles]
             )
-            .filter { ["md", "markdown", "txt"].contains($0.pathExtension.lowercased()) }
+            localFolders = rootItems.filter {
+                (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+            }.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+            let rootFiles = rootItems.filter { ["md", "markdown", "txt"].contains($0.pathExtension.lowercased()) }
+            let folderFiles = try localFolders.flatMap { folder in
+                try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+                    .filter { ["md", "markdown", "txt"].contains($0.pathExtension.lowercased()) }
+            }
+            localFiles = (rootFiles + folderFiles)
             .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func createFolder() {
+        let safeName = newFolderName
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+        newFolderName = ""
+        guard !safeName.isEmpty else { return }
+        do {
+            var destination = storageURL.appendingPathComponent(safeName, isDirectory: true)
+            var index = 2
+            while FileManager.default.fileExists(atPath: destination.path) {
+                destination = storageURL.appendingPathComponent("\(safeName)-\(index)", isDirectory: true)
+                index += 1
+            }
+            try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+            activeFolder = destination
+            selectedMindMapFile = nil
+            selectedMindMapNodeKey = destination.path
+            selectedMindMapNodeTitle = destination.lastPathComponent
+            refreshFiles()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -570,15 +645,16 @@ private struct LaunchPageA: View {
                 .replacingOccurrences(of: "/", with: "-")
                 .replacingOccurrences(of: ":", with: "-")
             let filename = "\(safeName.isEmpty ? "未命名" : safeName).md"
-            let requestedDestination = storageURL.appendingPathComponent(filename)
+            let targetDirectory = currentFile?.deletingLastPathComponent() ?? activeFolder ?? storageURL
+            let requestedDestination = targetDirectory.appendingPathComponent(filename)
             let destination: URL
 
             if let currentFile, currentFile.standardizedFileURL != requestedDestination.standardizedFileURL {
                 destination = FileManager.default.fileExists(atPath: requestedDestination.path)
-                    ? uniqueDestination(for: filename)
+                    ? uniqueDestination(for: filename, in: targetDirectory)
                     : requestedDestination
             } else {
-                destination = currentFile ?? uniqueDestination(for: filename)
+                destination = currentFile ?? uniqueDestination(for: filename, in: targetDirectory)
             }
 
             try Data(markdown.utf8).write(to: destination, options: .atomic)
@@ -596,13 +672,13 @@ private struct LaunchPageA: View {
         }
     }
 
-    private func uniqueDestination(for filename: String) -> URL {
-        var destination = storageURL.appendingPathComponent(filename)
+    private func uniqueDestination(for filename: String, in directory: URL) -> URL {
+        var destination = directory.appendingPathComponent(filename)
         let stem = destination.deletingPathExtension().lastPathComponent
         let ext = destination.pathExtension
         var index = 2
         while FileManager.default.fileExists(atPath: destination.path) {
-            destination = storageURL.appendingPathComponent("\(stem)-\(index)\(ext.isEmpty ? "" : ".\(ext)")")
+            destination = directory.appendingPathComponent("\(stem)-\(index)\(ext.isEmpty ? "" : ".\(ext)")")
             index += 1
         }
         return destination
@@ -620,6 +696,7 @@ private struct MindMapDisplayNode: Identifiable {
     let file: URL
     let title: String
     let depth: Int
+    let isFolder: Bool
 }
 
 private enum MarkdownBlock {
