@@ -31,7 +31,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "17DCE99C2C7067EC00731D42"
-               BuildableName = "MarkdownReader.app"
+               BuildableName = "MindMarkDown.app"
                BlueprintName = "MarkdownReader"
                ReferencedContainer = "container:MarkdownReader.xcodeproj">
             </BuildableReference>
@@ -62,7 +62,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "17DCE99C2C7067EC00731D42"
-            BuildableName = "MarkdownReader.app"
+            BuildableName = "MindMarkDown.app"
             BlueprintName = "MarkdownReader"
             ReferencedContainer = "container:MarkdownReader.xcodeproj">
          </BuildableReference>
@@ -81,7 +81,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "17DCE99C2C7067EC00731D42"
-            BuildableName = "MarkdownReader.app"
+            BuildableName = "MindMarkDown.app"
             BlueprintName = "MarkdownReader"
             ReferencedContainer = "container:MarkdownReader.xcodeproj">
          </BuildableReference>
