@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum LaunchGateRoute: Equatable {
     case pageA
@@ -100,20 +101,150 @@ struct LaunchGateView: View {
 }
 
 private struct LaunchPageA: View {
+    @State private var markdown = "# Markdown 閱讀器\n\n請從檔案開啟 `.md`，或輸入網址下載 Markdown。"
+    @State private var documentTitle = "Markdown"
+    @State private var choosingFile = false
+    @State private var requestingURL = false
+    @State private var remoteURL = ""
+    @State private var isLoading = false
+    @State private var errorMessage: String?
+
     var body: some View {
-        ZStack {
-            Color.blue.opacity(0.12).ignoresSafeArea()
-            VStack(spacing: 16) {
-                Text("A")
-                    .font(.system(size: 72, weight: .bold))
-                Text("一般啟動首頁")
-                    .font(.title2)
-                Text("使用授權連結開啟即可進入")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+        NavigationView {
+            ZStack {
+                Color(UIColor.systemGroupedBackground).ignoresSafeArea()
+                ScrollView {
+                    Text(renderedMarkdown)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
+                        .padding()
+                }
+
+                if isLoading {
+                    ProgressView("正在載入 Markdown…")
+                        .padding(22)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                }
             }
-            .multilineTextAlignment(.center)
-            .padding()
+            .navigationTitle(documentTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Menu {
+                        Button {
+                            choosingFile = true
+                        } label: {
+                            Label("開啟 MD 檔", systemImage: "doc")
+                        }
+                        Button {
+                            requestingURL = true
+                        } label: {
+                            Label("從網址開啟", systemImage: "link")
+                        }
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
+        .fileImporter(
+            isPresented: $choosingFile,
+            allowedContentTypes: [UTType(filenameExtension: "md") ?? .plainText, .plainText]
+        ) { result in
+            switch result {
+            case let .success(url):
+                loadFile(url)
+            case let .failure(error):
+                errorMessage = error.localizedDescription
+            }
+        }
+        .alert("從網址開啟", isPresented: $requestingURL) {
+            TextField("https://example.com/readme.md", text: $remoteURL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            Button("取消", role: .cancel) {}
+            Button("開啟") {
+                loadRemoteMarkdown()
+            }
+        } message: {
+            Text("輸入 Markdown 檔案網址")
+        }
+        .alert("無法開啟 Markdown", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "未知錯誤")
+        }
+    }
+
+    private var renderedMarkdown: AttributedString {
+        (try? AttributedString(
+            markdown: markdown,
+            options: .init(interpretedSyntax: .full)
+        )) ?? AttributedString(markdown)
+    }
+
+    private func loadFile(_ url: URL) {
+        let hasAccess = url.startAccessingSecurityScopedResource()
+        defer {
+            if hasAccess { url.stopAccessingSecurityScopedResource() }
+        }
+
+        do {
+            markdown = try String(contentsOf: url, encoding: .utf8)
+            documentTitle = url.deletingPathExtension().lastPathComponent
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func loadRemoteMarkdown() {
+        let input = remoteURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: input),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "https" || scheme == "http" else {
+            errorMessage = "請輸入有效的 HTTP 或 HTTPS 網址"
+            return
+        }
+
+        isLoading = true
+        Task {
+            defer { isLoading = false }
+            do {
+                var request = URLRequest(url: url)
+                request.timeoutInterval = 20
+                let (data, response) = try await URLSession.shared.data(for: request)
+                guard let http = response as? HTTPURLResponse,
+                      (200...299).contains(http.statusCode) else {
+                    throw MarkdownReaderError.invalidResponse
+                }
+                guard let text = String(data: data, encoding: .utf8) else {
+                    throw MarkdownReaderError.invalidEncoding
+                }
+                markdown = text
+                documentTitle = url.deletingPathExtension().lastPathComponent.isEmpty
+                    ? "Markdown"
+                    : url.deletingPathExtension().lastPathComponent
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+}
+
+private enum MarkdownReaderError: LocalizedError {
+    case invalidResponse
+    case invalidEncoding
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidResponse:
+            return "伺服器沒有回傳有效的 Markdown 檔案"
+        case .invalidEncoding:
+            return "Markdown 檔案不是 UTF-8 編碼"
         }
     }
 }
