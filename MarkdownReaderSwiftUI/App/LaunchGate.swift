@@ -233,7 +233,7 @@ private struct LaunchPageA: View {
                 } label: {
                     Image(systemName: isSidebarExpanded ? "chevron.left" : "chevron.right")
                         .font(.subheadline.weight(.semibold))
-                        .frame(width: isSidebarExpanded ? 62 : 36, height: 34)
+                        .frame(width: isSidebarExpanded ? 62 : 28, height: 30)
                         .background(Color(UIColor.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
                 }
                 .accessibilityLabel(isSidebarExpanded ? "收合側邊欄" : "展開側邊欄")
@@ -244,7 +244,7 @@ private struct LaunchPageA: View {
                 Spacer()
             }
             .padding(.vertical, 16)
-            .frame(width: isSidebarExpanded ? 76 : 46)
+            .frame(width: isSidebarExpanded ? 76 : 36)
             .background(Color(UIColor.secondarySystemGroupedBackground))
             .animation(.easeInOut(duration: 0.22), value: isSidebarExpanded)
 
@@ -305,7 +305,7 @@ private struct LaunchPageA: View {
                 }
             }
             .foregroundColor(selectedTab == tab ? .white : .accentColor)
-            .frame(width: isSidebarExpanded ? 62 : 36, height: isSidebarExpanded ? 58 : 40)
+            .frame(width: isSidebarExpanded ? 62 : 28, height: isSidebarExpanded ? 58 : 36)
             .background(selectedTab == tab ? Color.accentColor : Color.clear, in: RoundedRectangle(cornerRadius: 12))
         }
         .accessibilityLabel(title)
