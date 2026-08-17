@@ -68,6 +68,8 @@
 	</array>
 	<key>GCSupportsControllerUserInteraction</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.education</string>
 	<key>LSApplicationQueriesSchemes</key>
@@ -198,8 +200,6 @@
 	<key>NSSiriUsageDescription</key>
 	<string>The guest app is requesting for this permission.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
-	<key>NSUserTrackingUsageDescription</key>
 	<string>The guest app is requesting for this permission.</string>
 	<key>SBAppUsesLocalNotifications</key>
 	<integer>1</integer>
