@@ -997,6 +997,20 @@ private struct MindMapDisplayNode: Identifiable {
     let depth: Int
 }
 
+private enum MarkdownTableAlignment {
+    case leading
+    case center
+    case trailing
+
+    var swiftUIAlignment: Alignment {
+        switch self {
+        case .leading: return .leading
+        case .center: return .center
+        case .trailing: return .trailing
+        }
+    }
+}
+
 private enum MarkdownBlock {
     case heading(Int, String)
     case paragraph(String)
@@ -1004,6 +1018,7 @@ private enum MarkdownBlock {
     case numbered(String, String)
     case quote(String)
     case code(String)
+    case table(headers: [String], alignments: [MarkdownTableAlignment], rows: [[String]])
     case divider
 
     static func parse(_ source: String) -> [MarkdownBlock] {
@@ -1019,7 +1034,9 @@ private enum MarkdownBlock {
             paragraph.removeAll()
         }
 
-        for line in lines {
+        var lineIndex = 0
+        while lineIndex < lines.count {
+            let line = lines[lineIndex]
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if trimmed.hasPrefix("```") {
                 if inCode {
@@ -1029,13 +1046,32 @@ private enum MarkdownBlock {
                     flushParagraph()
                 }
                 inCode.toggle()
+                lineIndex += 1
                 continue
             }
             if inCode {
                 code.append(line)
+                lineIndex += 1
                 continue
             }
-            if trimmed.isEmpty {
+
+            if let headers = parseTableRow(trimmed),
+               lineIndex + 1 < lines.count,
+               let alignments = parseTableDelimiter(
+                   lines[lineIndex + 1].trimmingCharacters(in: .whitespaces),
+                   columnCount: headers.count
+               ) {
+                flushParagraph()
+                lineIndex += 2
+                var rows: [[String]] = []
+                while lineIndex < lines.count,
+                      let row = parseTableRow(lines[lineIndex].trimmingCharacters(in: .whitespaces)) {
+                    rows.append(normalizedTableRow(row, columnCount: headers.count))
+                    lineIndex += 1
+                }
+                blocks.append(.table(headers: headers, alignments: alignments, rows: rows))
+                continue
+            } else if trimmed.isEmpty {
                 flushParagraph()
             } else if trimmed == "---" || trimmed == "***" || trimmed == "___" {
                 flushParagraph()
@@ -1055,6 +1091,7 @@ private enum MarkdownBlock {
             } else {
                 paragraph.append(trimmed)
             }
+            lineIndex += 1
         }
         flushParagraph()
         if inCode, !code.isEmpty { blocks.append(.code(code.joined(separator: "\n"))) }
@@ -1073,6 +1110,44 @@ private enum MarkdownBlock {
         let rest = line[line.index(after: separator)...]
         guard !number.isEmpty, number.allSatisfy(\.isNumber), rest.hasPrefix(" ") else { return nil }
         return (number, String(rest.dropFirst()))
+    }
+
+    private static func parseTableRow(_ line: String) -> [String]? {
+        guard line.contains("|") else { return nil }
+        var content = line[...]
+        if content.first == "|" { content = content.dropFirst() }
+        if content.last == "|" { content = content.dropLast() }
+        let cells = content
+            .split(separator: "|", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        return cells.count >= 2 ? cells : nil
+    }
+
+    private static func parseTableDelimiter(_ line: String, columnCount: Int) -> [MarkdownTableAlignment]? {
+        guard let cells = parseTableRow(line), cells.count == columnCount else { return nil }
+        var alignments: [MarkdownTableAlignment] = []
+        for cell in cells {
+            var marker = cell
+            let leadingColon = marker.hasPrefix(":")
+            let trailingColon = marker.hasSuffix(":")
+            if leadingColon { marker.removeFirst() }
+            if trailingColon, !marker.isEmpty { marker.removeLast() }
+            guard marker.count >= 3, marker.allSatisfy({ $0 == "-" }) else { return nil }
+            if leadingColon && trailingColon {
+                alignments.append(.center)
+            } else if trailingColon {
+                alignments.append(.trailing)
+            } else {
+                alignments.append(.leading)
+            }
+        }
+        return alignments
+    }
+
+    private static func normalizedTableRow(_ row: [String], columnCount: Int) -> [String] {
+        if row.count == columnCount { return row }
+        if row.count > columnCount { return Array(row.prefix(columnCount)) }
+        return row + Array(repeating: "", count: columnCount - row.count)
     }
 }
 
@@ -1119,6 +1194,8 @@ private struct MarkdownBlockView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+        case let .table(headers, alignments, rows):
+            MarkdownTableView(headers: headers, alignments: alignments, rows: rows)
         case .divider:
             Divider().padding(.vertical, 4)
         }
@@ -1139,6 +1216,78 @@ private struct MarkdownBlockView: View {
         case 4: return .title3
         default: return .headline
         }
+    }
+}
+
+private struct MarkdownTableView: View {
+    let headers: [String]
+    let alignments: [MarkdownTableAlignment]
+    let rows: [[String]]
+
+    private var columnWidths: [CGFloat] {
+        headers.indices.map { column in
+            let values = [headers[column]] + rows.compactMap { row in
+                row.indices.contains(column) ? row[column] : nil
+            }
+            let longest = values.map(\.count).max() ?? 0
+            return min(max(CGFloat(longest) * 10 + 30, 110), 260)
+        }
+    }
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: true) {
+            if #available(iOS 16.0, *) {
+                Grid(horizontalSpacing: 0, verticalSpacing: 0) {
+                    GridRow {
+                        ForEach(headers.indices, id: \.self) { column in
+                            cell(headers[column], column: column, isHeader: true)
+                        }
+                    }
+                    ForEach(rows.indices, id: \.self) { rowIndex in
+                        GridRow {
+                            ForEach(headers.indices, id: \.self) { column in
+                                cell(rows[rowIndex][column], column: column, isHeader: false)
+                            }
+                        }
+                    }
+                }
+            } else {
+                VStack(spacing: 0) {
+                    legacyRow(headers, isHeader: true)
+                    ForEach(rows.indices, id: \.self) { rowIndex in
+                        legacyRow(rows[rowIndex], isHeader: false)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+
+    private func cell(_ value: String, column: Int, isHeader: Bool) -> some View {
+        Text(markdownInline(value))
+            .fontWeight(isHeader ? .semibold : .regular)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(width: columnWidths[column], alignment: isHeader ? .leading : alignments[column].swiftUIAlignment)
+            .frame(maxHeight: .infinity, alignment: isHeader ? .leading : alignments[column].swiftUIAlignment)
+            .background(isHeader ? Color(UIColor.secondarySystemGroupedBackground) : Color(UIColor.systemBackground))
+            .overlay(Rectangle().stroke(Color.secondary.opacity(0.25), lineWidth: 0.5))
+    }
+
+    private func legacyRow(_ values: [String], isHeader: Bool) -> some View {
+        HStack(spacing: 0) {
+            ForEach(headers.indices, id: \.self) { column in
+                cell(values[column], column: column, isHeader: isHeader)
+            }
+        }
+    }
+
+    private func markdownInline(_ value: String) -> AttributedString {
+        (try? AttributedString(
+            markdown: value,
+            options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        )) ?? AttributedString(value)
     }
 }
 
