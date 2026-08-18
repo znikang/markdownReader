@@ -15,11 +15,6 @@ final class LaunchGateRouter: ObservableObject {
     private let fileManager = FileManager.default
     private let markerURL: URL
 
-    private static func launchPassword() -> String {
-        let encoded: [UInt8] = [47, 4, 5, 4, 31, 7, 4, 4, 0]
-        return String(bytes: encoded.map { $0 ^ 0x6B }, encoding: .utf8)!
-    }
-
     init() {
         let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
         markerURL = documents
@@ -33,33 +28,6 @@ final class LaunchGateRouter: ObservableObject {
             route = .pageA
             markerStatus = "initd 尚未建立"
         }
-    }
-
-    @discardableResult
-    func handle(url: URL) -> Bool {
-        guard url.scheme?.lowercased() == "modelonerun",
-              url.host?.lowercased() == "runfunc",
-              let password = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-                .queryItems?
-                .first(where: { $0.name == "Password" })?
-                .value,
-              password == Self.launchPassword() else {
-            return false
-        }
-
-        do {
-            let directory = markerURL.deletingLastPathComponent()
-            try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
-            if !fileManager.fileExists(atPath: markerURL.path) {
-                try Data("initialized\n".utf8).write(to: markerURL, options: .atomic)
-            }
-            markerStatus = "initd 已建立：Documents/InitData/initd"
-        } catch {
-            markerStatus = "initd 建立失敗：\(error.localizedDescription)"
-        }
-
-        route = .pageB(userId: nil, token: nil)
-        return true
     }
 
     func enterMarkdownReader() {
@@ -85,11 +53,6 @@ struct LaunchGateView: View {
                 )
             case .markdownReader:
                 LCTabView()
-            }
-        }
-        .onOpenURL { url in
-            if router.handle(url: url) {
-                updater.restart()
             }
         }
         .onChange(of: updater.isReady) { ready in
