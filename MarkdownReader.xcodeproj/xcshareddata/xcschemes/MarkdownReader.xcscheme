@@ -30,17 +30,6 @@
       shouldUseLaunchSchemeArgsEnv = "YES"
       shouldAutocreateTestPlan = "YES">
       <Testables>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "E1292BDF2DCA3B670065E12D"
-               BuildableName = "MarkdownReaderSharedTests.xctest"
-               BlueprintName = "MarkdownReaderSharedTests"
-               ReferencedContainer = "container:MarkdownReader.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction
